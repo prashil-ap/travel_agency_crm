@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Filament\App\Resources\Airports;
+
+use App\Domain\MasterData\Models\Airport;
+use App\Filament\App\Resources\Airports\Pages\ManageAirports;
+use App\Filament\Shared\CatalogueSchemas;
+use BackedEnum;
+use Filament\Actions\EditAction;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Table;
+use UnitEnum;
+
+class AirportResource extends Resource
+{
+    protected static ?string $model = Airport::class;
+
+    /** Shows platform + own custom records (SharedCatalogue scope); never auto-attach to tenant. */
+    protected static bool $isScopedToTenant = false;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Master data';
+
+    protected static ?int $navigationSort = 11;
+
+    protected static ?string $recordTitleAttribute = 'name';
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->columns(2)->components(CatalogueSchemas::airportForm());
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->defaultSort('iata_code')
+            ->columns(CatalogueSchemas::airportColumns(showOwner: true))
+            ->filters(CatalogueSchemas::filters(showOwner: true))
+            ->recordActions([EditAction::make()]);
+    }
+
+    public static function getPages(): array
+    {
+        return ['index' => ManageAirports::route('/')];
+    }
+}

@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(PlanSeeder::class);
+        $this->call([ReferenceDataSeeder::class, PlanSeeder::class]);
 
         if (app()->isProduction()) {
             $this->command?->warn('Skipping development users/tenants in production.');
@@ -58,7 +58,7 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        \Illuminate\Support\Facades\Artisan::call('staff:provision-roles');
+        \Illuminate\Support\Facades\Artisan::call('tenants:provision');
 
         // Sample customers and suppliers for Alpha Travel (only if it has none yet).
         $alpha = Tenant::where('slug', 'alpha-travel')->first();

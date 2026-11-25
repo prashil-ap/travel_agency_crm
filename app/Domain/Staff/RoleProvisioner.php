@@ -43,8 +43,16 @@ class RoleProvisioner
                         ['name' => $system->label(), 'guard_name' => 'web', 'is_system' => true, 'description' => $system->description()],
                     );
 
-                    if ($role->wasRecentlyCreated) {
-                        $role->syncPermissions($system->defaultPermissions());
+                    // Offer each default permission exactly once (new roles get all; existing roles get
+                    // only permissions introduced since). Removed permissions are never re-added.
+                    $offered = DB::table('role_default_grants')->where('role_id', $role->id)->pluck('permission')->all();
+                    $toOffer = array_values(array_diff($system->defaultPermissions(), $offered));
+
+                    if ($toOffer) {
+                        $role->givePermissionTo($toOffer);
+                        DB::table('role_default_grants')->insertOrIgnore(array_map(
+                            fn ($p) => ['role_id' => $role->id, 'permission' => $p, 'created_at' => now()], $toOffer,
+                        ));
                     }
                 }
             });

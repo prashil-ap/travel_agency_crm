@@ -63,7 +63,11 @@ final class PermissionRegistry
         ];
 
         // Organisation settings (no module: always available)
-        $add(null, 'settings', ['manage' => 'Manage organisation settings', 'modules' => 'Enable / disable modules']);
+        $add(null, 'settings', [
+            'manage' => 'Manage organisation settings', 'modules' => 'Enable / disable modules',
+            'master_data' => 'Manage master data (custom airlines/airports, service categories)',
+            'exchange_rates' => 'Manage exchange rates',
+        ]);
 
         // Core modules
         $add(Module::Dashboard, 'dashboard', ['view' => 'View dashboard', 'financial' => 'View financial dashboard figures']);

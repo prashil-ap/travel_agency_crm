@@ -72,6 +72,7 @@ enum SystemRole: string
             self::Accountant => $match([
                 'dashboard.*', 'customers.view', 'customers.export', 'bookings.view', 'bookings.export', 'bookings.refund',
                 'invoices.*', 'receipts.*', 'suppliers.*', 'credit.*', 'expenses.*', 'accounting.*', 'reports.*',
+                'settings.exchange_rates',
                 ...array_map(fn ($t) => "{$t}.view", $travel),
             ]),
 

@@ -39,8 +39,8 @@ class TenantAdministration
             }
             $tenant->users()->attach($user->id, ['is_active' => true, 'is_owner' => true]);
 
+            app(\App\Domain\Tenancy\TenantProvisioner::class)->provision($tenant);
             $roles = app(RoleProvisioner::class);
-            $roles->provision($tenant);
             app(TenantContext::class)->run($tenant, fn () => $user->assignRole($roles->role($tenant, SystemRole::OrganisationAdmin)));
 
             $this->audit->log('tenant.created', $tenant, properties: ['plan' => $plan->code, 'owner_email' => $user->email]);

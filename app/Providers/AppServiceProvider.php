@@ -48,6 +48,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(\App\Domain\Parties\Models\Traveller::class, \App\Domain\Parties\Policies\CustomerPolicy::class);
         Gate::policy(\App\Domain\Parties\Models\Supplier::class, \App\Domain\Parties\Policies\SupplierPolicy::class);
         Gate::policy(\App\Domain\Shared\Attachments\Attachment::class, \App\Domain\Shared\Attachments\AttachmentPolicy::class);
+        Gate::policy(\App\Domain\MasterData\Models\Airline::class, \App\Domain\MasterData\Policies\CataloguePolicy::class);
+        Gate::policy(\App\Domain\MasterData\Models\Airport::class, \App\Domain\MasterData\Policies\CataloguePolicy::class);
+        Gate::policy(\App\Domain\MasterData\Models\ServiceCategory::class, \App\Domain\MasterData\Policies\ServiceCategoryPolicy::class);
+        Gate::policy(\App\Domain\MasterData\Models\ExchangeRate::class, \App\Domain\MasterData\Policies\ExchangeRatePolicy::class);
 
         if ($this->app->runningUnitTests()) {
             $this->loadMigrationsFrom(base_path('tests/Fixtures/migrations'));

@@ -14,7 +14,9 @@ use Illuminate\Console\Command;
  */
 class ProvisionRoles extends Command
 {
-    protected $signature = 'staff:provision-roles {tenant? : Tenant slug (default: all tenants)}';
+    protected $signature = 'tenants:provision {tenant? : Tenant slug (default: all tenants)}';
+
+    protected $aliases = ['staff:provision-roles'];
 
     protected $description = 'Sync permissions and provision default roles for tenants';
 
@@ -27,7 +29,7 @@ class ProvisionRoles extends Command
             : Tenant::all();
 
         foreach ($tenants as $tenant) {
-            $provisioner->provision($tenant);
+            app(\App\Domain\Tenancy\TenantProvisioner::class)->provision($tenant);
 
             $context->run($tenant, function () use ($tenant, $provisioner) {
                 $admin = $provisioner->role($tenant, SystemRole::OrganisationAdmin);
