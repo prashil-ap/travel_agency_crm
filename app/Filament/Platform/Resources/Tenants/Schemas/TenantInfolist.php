@@ -2,6 +2,7 @@
 
 namespace App\Filament\Platform\Resources\Tenants\Schemas;
 
+use App\Domain\Modules\ModuleAccess;
 use App\Domain\Platform\Enums\SubscriptionStatus;
 use App\Domain\Platform\Services\UsageLimiter;
 use App\Domain\Tenancy\Models\Tenant;
@@ -44,7 +45,25 @@ class TenantInfolist
                 TextEntry::make('usage_storage')->label('Storage (MB)')
                     ->state(fn (Tenant $record) => self::fmt(app(UsageLimiter::class)->usage($record)['storage_mb'])),
             ]),
+            // Shows entitlement status only; no tenant business data.
+            Section::make('Modules')->columnSpanFull()->columns(3)->schema([
+                TextEntry::make('modules_enabled')->label('Enabled')->badge()->color('success')
+                    ->state(fn (Tenant $record) => self::modules($record, fn ($r) => $r['enabled'])),
+                TextEntry::make('modules_off')->label('In plan, switched off by organisation')->badge()->color('gray')
+                    ->state(fn (Tenant $record) => self::modules($record, fn ($r) => $r['entitled'] && ! $r['enabled']))
+                    ->placeholder('None'),
+                TextEntry::make('modules_not_entitled')->label('Not in plan')->badge()->color('danger')
+                    ->state(fn (Tenant $record) => self::modules($record, fn ($r) => ! $r['entitled']))
+                    ->placeholder('None'),
+            ]),
         ]);
+    }
+
+    /** @return list<string> */
+    private static function modules(Tenant $tenant, callable $filter): array
+    {
+        return collect(app(ModuleAccess::class)->overview($tenant))
+            ->filter($filter)->map(fn ($r) => $r['module']->label())->values()->all();
     }
 
     private static function fmt(array $u): string

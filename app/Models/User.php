@@ -76,6 +76,15 @@ class User extends Authenticatable implements FilamentUser, HasTenants
         return $this->is_active && (bool) $this->platform_role?->allows($ability);
     }
 
+    /**
+     * Organisation owner (set at onboarding). Phase 4 replaces owner-only checks for
+     * organisation settings with the granular 'settings.manage' permission.
+     */
+    public function isOwnerOf(Tenant $tenant): bool
+    {
+        return $this->activeTenants()->whereKey($tenant->getKey())->wherePivot('is_owner', true)->exists();
+    }
+
     public function getTenants(Panel $panel): Collection
     {
         return $this->activeTenants()->get();

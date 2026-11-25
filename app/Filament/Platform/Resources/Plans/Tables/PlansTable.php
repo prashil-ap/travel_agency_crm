@@ -21,6 +21,7 @@ class PlansTable
                 TextColumn::make('max_users')->placeholder('Unlimited'),
                 TextColumn::make('max_branches')->placeholder('Unlimited'),
                 TextColumn::make('trial_days')->suffix(' days'),
+                TextColumn::make('module_rows_count')->counts('moduleRows')->label('Optional modules'),
                 TextColumn::make('subscriptions_count')->counts('subscriptions')->label('Subscriptions'),
                 IconColumn::make('is_active')->boolean(),
                 IconColumn::make('is_public')->boolean(),

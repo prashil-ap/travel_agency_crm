@@ -14,7 +14,11 @@ class PlatformAudit
 
         return PlatformAuditLog::create([
             'user_id' => auth()->id(),
-            'tenant_id' => $tenant?->getKey() ?? ($subject instanceof Tenant ? $subject->getKey() : $subject?->getAttribute('tenant_id')),
+            'tenant_id' => $tenant?->getKey() ?? match (true) {
+                $subject instanceof Tenant => $subject->getKey(),
+                $subject !== null && array_key_exists('tenant_id', $subject->getAttributes()) => $subject->getAttributes()['tenant_id'],
+                default => null,
+            },
             'action' => $action,
             'subject_type' => $subject?->getMorphClass(),
             'subject_id' => $subject?->getKey(),

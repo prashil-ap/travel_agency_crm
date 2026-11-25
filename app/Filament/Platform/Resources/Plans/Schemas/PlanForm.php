@@ -2,6 +2,8 @@
 
 namespace App\Filament\Platform\Resources\Plans\Schemas;
 
+use App\Domain\Modules\Module;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -34,10 +36,17 @@ class PlanForm
                 TextInput::make('max_branches')->integer()->minValue(1),
                 TextInput::make('max_storage_mb')->label('Max storage (MB)')->integer()->minValue(1),
                 Toggle::make('allows_custom_roles'),
-                Toggle::make('allows_advanced_reports'),
-                Toggle::make('allows_accounting'),
                 KeyValue::make('extra_limits')->columnSpanFull()->helperText('Other plan-specific limits.'),
             ]),
+            Section::make('Modules')
+                ->description('Core modules ('.implode(', ', array_map(fn (Module $m) => $m->label(), Module::core())).') are always included. Required dependencies are added automatically on save.')
+                ->schema([
+                    CheckboxList::make('modules')->label('Optional modules')
+                        ->options(Module::optionalOptions())
+                        ->descriptions(collect(Module::optional())->mapWithKeys(fn (Module $m) => [$m->value => $m->description()])->all())
+                        ->columns(2)->bulkToggleable()
+                        ->dehydrated(false), // saved by the page via Plan::syncModules()
+                ]),
             Section::make('Visibility')->columns(3)->schema([
                 Toggle::make('is_active')->default(true),
                 Toggle::make('is_public')->default(true),

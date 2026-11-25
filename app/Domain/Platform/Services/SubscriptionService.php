@@ -2,6 +2,7 @@
 
 namespace App\Domain\Platform\Services;
 
+use App\Domain\Modules\ModuleAccess;
 use App\Domain\Platform\Enums\BillingInterval;
 use App\Domain\Platform\Enums\PaymentMethod;
 use App\Domain\Platform\Enums\SubscriptionStatus;
@@ -281,6 +282,10 @@ class SubscriptionService
         ?SubscriptionStatus $to = null,
         array $meta = [],
     ): void {
+        // Plan or status changed: recompute module entitlements for this tenant.
+        DB::afterCommit(fn () => app(ModuleAccess::class)->flush($sub->tenant_id));
+        app(ModuleAccess::class)->flush($sub->tenant_id);
+
         SubscriptionEvent::create([
             'tenant_id' => $sub->tenant_id,
             'subscription_id' => $sub->id,

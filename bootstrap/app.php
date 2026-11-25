@@ -15,7 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         __DIR__.'/../app/Domain/Platform/Console',
     ])
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'module' => \App\Domain\Modules\Http\Middleware\EnsureModuleEnabled::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
