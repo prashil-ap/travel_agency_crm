@@ -2,31 +2,82 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Domain\Tenancy\Models\Tenant;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasTenants;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 
-#[Fillable(['name', 'email', 'password'])]
+/**
+ * Users are global identities. Tenant access is granted only through active tenant_user memberships.
+ * is_platform_admin grants access to the platform panel ONLY — never implicit access to tenant data.
+ */
+#[Fillable(['name', 'email', 'password', 'locale', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser, HasTenants
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    protected $attributes = [
+        'is_platform_admin' => false,
+        'is_active' => true,
+    ];
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_platform_admin' => 'boolean',
+            'is_active' => 'boolean',
         ];
+    }
+
+    public function tenants(): BelongsToMany
+    {
+        return $this->belongsToMany(Tenant::class)
+            ->withPivot(['is_active', 'is_owner'])
+            ->withTimestamps();
+    }
+
+    /** Active memberships in operational tenants. */
+    public function activeTenants(): BelongsToMany
+    {
+        return $this->tenants()
+            ->wherePivot('is_active', true)
+            ->where('tenants.status', 'active');
+    }
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        if (! $this->is_active) {
+            return false;
+        }
+
+        return match ($panel->getId()) {
+            'platform' => $this->is_platform_admin,
+            'app' => true, // tenant membership is checked per tenant in canAccessTenant()
+            default => false,
+        };
+    }
+
+    public function getTenants(Panel $panel): Collection
+    {
+        return $this->activeTenants()->get();
+    }
+
+    public function canAccessTenant(Model $tenant): bool
+    {
+        return $tenant instanceof Tenant
+            && $this->activeTenants()->whereKey($tenant->getKey())->exists();
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Domain\Tenancy\Http\Middleware\SetTenantContext;
+use App\Domain\Tenancy\Models\Tenant;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -29,6 +31,10 @@ class AppPanelProvider extends PanelProvider
             ->id('app')
             ->path('app')
             ->login()
+            ->tenant(Tenant::class, slugAttribute: 'slug')
+            ->tenantMiddleware([
+                SetTenantContext::class,
+            ], isPersistent: true)
             ->colors([
                 'primary' => Color::Sky,
             ])
