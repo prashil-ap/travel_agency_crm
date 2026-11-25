@@ -57,5 +57,20 @@ class DatabaseSeeder extends Seeder
                     : $subscriptions->startTrial($tenant, $plan);
             }
         }
+
+        \Illuminate\Support\Facades\Artisan::call('staff:provision-roles');
+
+        // Sample customers and suppliers for Alpha Travel (only if it has none yet).
+        $alpha = Tenant::where('slug', 'alpha-travel')->first();
+        app(\App\Domain\Tenancy\TenantContext::class)->run($alpha, function () {
+            if (\App\Domain\Parties\Models\Customer::exists()) {
+                return;
+            }
+            \App\Domain\Parties\Models\Customer::factory()->count(5)->create()
+                ->each(fn ($c) => $c->travellers()->create(['first_name' => fake()->firstName(), 'last_name' => fake()->lastName(), 'nationality' => 'OM']));
+            \App\Domain\Parties\Models\Customer::factory()->corporate()->count(2)->create()
+                ->each(fn ($c) => $c->contacts()->create(['name' => fake()->name(), 'position' => 'Travel coordinator', 'is_primary' => true]));
+            \App\Domain\Parties\Models\Supplier::factory()->count(3)->create();
+        });
     }
 }

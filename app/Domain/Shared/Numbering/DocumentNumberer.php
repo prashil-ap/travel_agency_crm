@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Domain\Shared\Numbering;
+
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Gap-free, per-tenant, concurrency-safe document numbers (CUS-00001, SUP-00001, later INV-...).
+ * Row-locks the sequence, so two simultaneous requests can never receive the same number.
+ * Prefix/padding are configurable per tenant (invoice numbering settings build on this).
+ */
+class DocumentNumberer
+{
+    /** Default prefixes; tenants may override in number_sequences. */
+    public const DEFAULTS = [
+        'customer' => 'CUS-',
+        'supplier' => 'SUP-',
+    ];
+
+    public function next(string $key): string
+    {
+        return DB::transaction(function () use ($key) {
+            $sequence = $this->lockedSequence($key);
+            $number = $sequence->next_number;
+            $sequence->increment('next_number');
+
+            return $sequence->prefix.str_pad((string) $number, $sequence->padding, '0', STR_PAD_LEFT);
+        });
+    }
+
+    private function lockedSequence(string $key): NumberSequence
+    {
+        $sequence = NumberSequence::where('key', $key)->lockForUpdate()->first();
+        if ($sequence) {
+            return $sequence;
+        }
+
+        try {
+            NumberSequence::create(['key' => $key, 'prefix' => self::DEFAULTS[$key] ?? strtoupper($key).'-', 'padding' => 5, 'next_number' => 1]);
+        } catch (QueryException $e) {
+            // Another request created it first; fall through and lock it.
+        }
+
+        return NumberSequence::where('key', $key)->lockForUpdate()->firstOrFail();
+    }
+}

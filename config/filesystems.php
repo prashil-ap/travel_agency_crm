@@ -28,12 +28,17 @@ return [
     |
     */
 
+    /*
+     * Disk for tenant documents (private). Use an S3 disk in production: FILESYSTEM_TENANT_DISK=s3
+     */
+    'tenant_disk' => env('FILESYSTEM_TENANT_DISK', 'local'),
+
     'disks' => [
 
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            'serve' => false, // private files are only served by AttachmentDownloadController
             'throw' => false,
             'report' => false,
         ],

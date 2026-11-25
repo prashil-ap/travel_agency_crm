@@ -42,6 +42,13 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Plan::class, PlanPolicy::class);
         Gate::policy(PlatformAuditLog::class, PlatformAuditLogPolicy::class);
 
+        // Tenant business records
+        Gate::policy(\App\Domain\Parties\Models\Customer::class, \App\Domain\Parties\Policies\CustomerPolicy::class);
+        Gate::policy(\App\Domain\Parties\Models\CustomerContact::class, \App\Domain\Parties\Policies\CustomerPolicy::class);
+        Gate::policy(\App\Domain\Parties\Models\Traveller::class, \App\Domain\Parties\Policies\CustomerPolicy::class);
+        Gate::policy(\App\Domain\Parties\Models\Supplier::class, \App\Domain\Parties\Policies\SupplierPolicy::class);
+        Gate::policy(\App\Domain\Shared\Attachments\Attachment::class, \App\Domain\Shared\Attachments\AttachmentPolicy::class);
+
         if ($this->app->runningUnitTests()) {
             $this->loadMigrationsFrom(base_path('tests/Fixtures/migrations'));
         }
