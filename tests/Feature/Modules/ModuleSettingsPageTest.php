@@ -19,8 +19,7 @@ function moduleTenant(array $modules = [Module::Hotels, Module::Visas]): array
     $plan->syncModules($modules);
     $tenant = Tenant::factory()->create();
     app(SubscriptionService::class)->activate($tenant, $plan, BillingInterval::Monthly);
-    $owner = User::factory()->create();
-    $tenant->users()->attach($owner, ['is_active' => true, 'is_owner' => true]);
+    $owner = staffWithRole($tenant, App\Domain\Staff\SystemRole::OrganisationAdmin);
 
     return [$tenant->refresh(), $owner];
 }
@@ -32,10 +31,12 @@ it('lets the organisation owner open the modules page', function () {
         ->assertOk()->assertSee('Hotel Booking')->assertSee('Not in your plan');
 });
 
-it('forbids non-owner staff from the modules page', function () {
+it('forbids staff without settings.modules from the modules page', function () {
     [$tenant] = moduleTenant();
 
     $this->actingAs(memberOf($tenant))->get("/app/{$tenant->slug}/settings/modules")->assertForbidden();
+    $this->actingAs(staffWithRole($tenant, App\Domain\Staff\SystemRole::Manager))
+        ->get("/app/{$tenant->slug}/settings/modules")->assertForbidden();
 });
 
 it('enables and disables modules through the page', function () {

@@ -7,7 +7,10 @@ use App\Domain\Platform\Models\PlatformAuditLog;
 use App\Domain\Platform\Policies\PlanPolicy;
 use App\Domain\Platform\Policies\PlatformAuditLogPolicy;
 use App\Domain\Platform\Policies\TenantPolicy;
+use App\Domain\Staff\PermissionRegistry;
+use App\Domain\Staff\TenantPermissions;
 use App\Domain\Tenancy\Models\Tenant;
+use App\Models\User;
 use App\Domain\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Database\Eloquent\Model;
@@ -20,11 +23,20 @@ class AppServiceProvider extends ServiceProvider
     {
         // scoped: reset per request and per queued job (Octane/queue safe).
         $this->app->scoped(TenantContext::class);
+        $this->app->scoped(TenantPermissions::class);
     }
 
     public function boot(): void
     {
         Model::shouldBeStrict(! $this->app->isProduction());
+
+        // Level-3 tenant permissions (module-aware). Only catalogue abilities are answered here;
+        // everything else falls through to policies.
+        Gate::before(function ($user, string $ability) {
+            return $user instanceof User && PermissionRegistry::exists($ability)
+                ? app(TenantPermissions::class)->allows($user, $ability)
+                : null;
+        });
 
         Gate::policy(Tenant::class, TenantPolicy::class);
         Gate::policy(Plan::class, PlanPolicy::class);

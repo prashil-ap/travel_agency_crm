@@ -29,9 +29,7 @@ class ModuleSettings extends Page
 
     public static function canAccess(): bool
     {
-        $tenant = app(TenantContext::class)->get();
-
-        return $tenant !== null && (bool) auth()->user()?->isOwnerOf($tenant);
+        return (bool) auth()->user()?->can('settings.modules');
     }
 
     /** @return list<array<string, mixed>> */

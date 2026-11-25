@@ -4,7 +4,10 @@ namespace App\Domain\Platform\Services;
 
 use App\Domain\Platform\Models\Plan;
 use App\Domain\Tenancy\Enums\TenantStatus;
+use App\Domain\Staff\RoleProvisioner;
+use App\Domain\Staff\SystemRole;
 use App\Domain\Tenancy\Models\Tenant;
+use App\Domain\Tenancy\TenantContext;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -35,6 +38,10 @@ class TenantAdministration
                 $user->fill(['name' => $owner['name'], 'password' => $owner['password'] ?? Str::password(32)])->save();
             }
             $tenant->users()->attach($user->id, ['is_active' => true, 'is_owner' => true]);
+
+            $roles = app(RoleProvisioner::class);
+            $roles->provision($tenant);
+            app(TenantContext::class)->run($tenant, fn () => $user->assignRole($roles->role($tenant, SystemRole::OrganisationAdmin)));
 
             $this->audit->log('tenant.created', $tenant, properties: ['plan' => $plan->code, 'owner_email' => $user->email]);
 
