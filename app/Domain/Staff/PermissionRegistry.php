@@ -88,7 +88,10 @@ final class PermissionRegistry
             [Module::Tours, 'tours', 'tour bookings'], [Module::Holidays, 'holidays', 'holiday packages'],
             [Module::Insurance, 'insurance', 'insurance policies'], [Module::Transport, 'transport', 'transfers'],
         ] as [$module, $prefix, $noun]) {
-            $add($module, $prefix, $crud($noun));
+            $add($module, $prefix, $crud($noun) + [
+                'cancel' => "Cancel {$noun} (with charges)",
+                'refund' => "Record {$noun} refunds",
+            ]);
         }
 
         $add(Module::Suppliers, 'suppliers', $crud('suppliers') + ['payments' => 'Record supplier payments']);

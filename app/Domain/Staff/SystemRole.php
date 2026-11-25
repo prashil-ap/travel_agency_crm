@@ -66,7 +66,7 @@ enum SystemRole: string
                 'dashboard.view', 'customers.view', 'customers.create', 'customers.update',
                 'bookings.view', 'bookings.create', 'bookings.update', 'bookings.cancel', 'bookings.reissue',
                 'invoices.view', 'invoices.create', 'suppliers.view',
-                ...array_merge(...array_map(fn ($t) => ["{$t}.view", "{$t}.create", "{$t}.update"], $travel)),
+                ...array_merge(...array_map(fn ($t) => ["{$t}.view", "{$t}.create", "{$t}.update", "{$t}.cancel"], $travel)),
             ]),
 
             self::Accountant => $match([
@@ -74,6 +74,7 @@ enum SystemRole: string
                 'invoices.*', 'receipts.*', 'suppliers.*', 'credit.*', 'expenses.*', 'accounting.*', 'reports.*',
                 'settings.exchange_rates',
                 ...array_map(fn ($t) => "{$t}.view", $travel),
+                ...array_map(fn ($t) => "{$t}.refund", $travel),
             ]),
 
             self::Cashier => $match([

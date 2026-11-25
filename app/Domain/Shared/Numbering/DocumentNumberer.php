@@ -17,6 +17,12 @@ class DocumentNumberer
         'customer' => 'CUS-',
         'supplier' => 'SUP-',
         'booking' => 'BK-',
+        'hotel' => 'HTL-',
+        'visa' => 'VIS-',
+        'tour' => 'TUR-',
+        'holiday' => 'HOL-',
+        'insurance' => 'INS-',
+        'transfer' => 'TRF-',
     ];
 
     public function next(string $key): string

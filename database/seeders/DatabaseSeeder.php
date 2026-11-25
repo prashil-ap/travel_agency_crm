@@ -99,5 +99,25 @@ class DatabaseSeeder extends Seeder
             ]);
             auth()->forgetUser();
         });
+
+        // Sample hotel and visa for Alpha Travel (Professional plan includes both modules).
+        app(\App\Domain\Tenancy\TenantContext::class)->run($alpha, function () {
+            if (\App\Domain\TravelServices\Models\ServiceBooking::exists()) {
+                return;
+            }
+            auth()->setUser(User::where('email', 'owner@alpha.test')->first());
+            $svc = app(\App\Domain\TravelServices\Services\ServiceBookingService::class);
+            $customer = \App\Domain\Parties\Models\Customer::first();
+            $in = now()->addDays(20)->toDateString();
+
+            $svc->create(\App\Domain\Modules\Module::Hotels,
+                ['customer_id' => $customer->id, 'service_date' => $in, 'end_date' => now()->addDays(23)->toDateString(), 'purchase_cost' => '135.000', 'selling_price' => '162.000'],
+                ['hotel_name' => 'Rove Downtown', 'city' => 'Dubai', 'country' => 'AE', 'rooms' => 1, 'adults' => 2, 'board_basis' => 'BB']);
+            $svc->create(\App\Domain\Modules\Module::Visas,
+                ['customer_id' => $customer->id, 'service_date' => now()->toDateString(), 'purchase_cost' => '25.000', 'selling_price' => '35.000'],
+                ['applicant_name' => $customer->name, 'destination_country' => 'AE', 'visa_type' => 'Tourist 30 days', 'entry_type' => 'single',
+                    'application_date' => now()->toDateString(), 'required_documents' => [['name' => 'Passport copy', 'received' => true], ['name' => 'Photo', 'received' => false]]]);
+            auth()->forgetUser();
+        });
     }
 }

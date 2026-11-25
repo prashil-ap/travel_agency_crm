@@ -60,6 +60,8 @@ class AppServiceProvider extends ServiceProvider
         foreach ([\App\Domain\Flights\Models\Booking::class, \App\Domain\Flights\Models\BookingPassenger::class, \App\Domain\Flights\Models\Ticket::class, \App\Domain\Flights\Models\TicketSegment::class] as $flightModel) {
             Gate::policy($flightModel, \App\Domain\Flights\Policies\BookingPolicy::class);
         }
+        Gate::policy(\App\Domain\TravelServices\Models\ServiceBooking::class, \App\Domain\TravelServices\Policies\ServiceBookingPolicy::class);
+        Gate::policy(\App\Domain\TravelServices\Models\ServiceBookingGuest::class, \App\Domain\TravelServices\Policies\ServiceBookingPolicy::class);
 
         if ($this->app->runningUnitTests()) {
             $this->loadMigrationsFrom(base_path('tests/Fixtures/migrations'));
