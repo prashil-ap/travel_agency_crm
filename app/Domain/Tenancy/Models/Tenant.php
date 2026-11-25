@@ -9,7 +9,12 @@ use Filament\Models\Contracts\HasName;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Domain\Platform\Models\Subscription;
+use App\Domain\Platform\Models\SubscriptionEvent;
+use App\Domain\Platform\Models\SubscriptionPayment;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -47,6 +52,32 @@ class Tenant extends Model implements HasName
         return $this->belongsToMany(User::class)
             ->withPivot(['is_active', 'is_owner'])
             ->withTimestamps();
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    public function currentSubscription(): HasOne
+    {
+        return $this->hasOne(Subscription::class)->where('is_current', true);
+    }
+
+    public function subscriptionPayments(): HasMany
+    {
+        return $this->hasMany(SubscriptionPayment::class);
+    }
+
+    public function subscriptionEvents(): HasMany
+    {
+        return $this->hasMany(SubscriptionEvent::class);
+    }
+
+    /** Account is active AND has a subscription in an access-granting state. */
+    public function hasActiveAccess(): bool
+    {
+        return $this->isOperational() && (bool) $this->currentSubscription?->allowsAccess();
     }
 
     public function isOperational(): bool

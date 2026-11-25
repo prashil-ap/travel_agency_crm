@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Platform\Enums\PlatformRole;
 use App\Domain\Tenancy\Models\Tenant;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
@@ -18,7 +19,7 @@ use Illuminate\Support\Collection;
 
 /**
  * Users are global identities. Tenant access is granted only through active tenant_user memberships.
- * is_platform_admin grants access to the platform panel ONLY — never implicit access to tenant data.
+ * platform_role grants access to the platform panel ONLY — never implicit access to tenant data.
  */
 #[Fillable(['name', 'email', 'password', 'locale', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
@@ -28,8 +29,8 @@ class User extends Authenticatable implements FilamentUser, HasTenants
     use HasFactory, Notifiable;
 
     protected $attributes = [
-        'is_platform_admin' => false,
         'is_active' => true,
+        'platform_role' => null,
     ];
 
     protected function casts(): array
@@ -37,7 +38,7 @@ class User extends Authenticatable implements FilamentUser, HasTenants
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'is_platform_admin' => 'boolean',
+            'platform_role' => PlatformRole::class,
             'is_active' => 'boolean',
         ];
     }
@@ -64,10 +65,15 @@ class User extends Authenticatable implements FilamentUser, HasTenants
         }
 
         return match ($panel->getId()) {
-            'platform' => $this->is_platform_admin,
+            'platform' => $this->platform_role !== null,
             'app' => true, // tenant membership is checked per tenant in canAccessTenant()
             default => false,
         };
+    }
+
+    public function hasPlatformAbility(string $ability): bool
+    {
+        return $this->is_active && (bool) $this->platform_role?->allows($ability);
     }
 
     public function getTenants(Panel $panel): Collection

@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Domain\Platform\Enums\SubscriptionStatus;
+use App\Domain\Platform\Http\Middleware\EnsureTenantSubscriptionActive;
 use App\Domain\Tenancy\Http\Middleware\SetTenantContext;
 use App\Domain\Tenancy\Models\Tenant;
 use Filament\Http\Middleware\Authenticate;
@@ -13,7 +15,7 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -34,7 +36,15 @@ class AppPanelProvider extends PanelProvider
             ->tenant(Tenant::class, slugAttribute: 'slug')
             ->tenantMiddleware([
                 SetTenantContext::class,
+                EnsureTenantSubscriptionActive::class,
             ], isPersistent: true)
+            ->renderHook(PanelsRenderHook::CONTENT_START, function (): string {
+                $sub = view()->shared('tenantSubscription');
+
+                return $sub?->status === SubscriptionStatus::Grace
+                    ? view('platform.grace-banner', ['subscription' => $sub])->render()
+                    : '';
+            })
             ->colors([
                 'primary' => Color::Sky,
             ])
