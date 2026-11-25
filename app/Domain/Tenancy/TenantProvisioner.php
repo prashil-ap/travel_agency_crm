@@ -12,11 +12,16 @@ use App\Domain\Tenancy\Models\Tenant;
  */
 class TenantProvisioner
 {
-    public function __construct(private RoleProvisioner $roles, private ServiceCategoryProvisioner $categories) {}
+    public function __construct(
+        private RoleProvisioner $roles,
+        private ServiceCategoryProvisioner $categories,
+        private \App\Domain\Billing\TaxRateProvisioner $taxRates,
+    ) {}
 
     public function provision(Tenant $tenant): void
     {
         $this->roles->provision($tenant);
         $this->categories->provision($tenant);
+        $this->taxRates->provision($tenant);
     }
 }

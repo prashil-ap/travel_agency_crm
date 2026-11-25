@@ -23,6 +23,11 @@ class DocumentNumberer
         'holiday' => 'HOL-',
         'insurance' => 'INS-',
         'transfer' => 'TRF-',
+        'quotation' => 'QUO-',
+        'invoice' => 'INV-',
+        'credit_note' => 'CN-',
+        'debit_note' => 'DN-',
+        'receipt' => 'RCT-',
     ];
 
     public function next(string $key): string
@@ -34,6 +39,38 @@ class DocumentNumberer
 
             return $sequence->prefix.str_pad((string) $number, $sequence->padding, '0', STR_PAD_LEFT);
         });
+    }
+
+    /**
+     * Change a sequence's format. The next number may only move forward, so a number already
+     * issued can never be handed out again (and unique indexes stay safe).
+     *
+     * @return array{prefix:string, padding:int, next_number:int}
+     */
+    public function configure(string $key, string $prefix, int $padding, int $nextNumber): array
+    {
+        if (! preg_match('/^[A-Za-z0-9\-\/_]{0,15}$/', $prefix)) {
+            throw new \InvalidArgumentException('Prefix may contain letters, digits, - / _ (max 15).');
+        }
+        if ($padding < 1 || $padding > 10) {
+            throw new \InvalidArgumentException('Padding must be between 1 and 10 digits.');
+        }
+
+        return DB::transaction(function () use ($key, $prefix, $padding, $nextNumber) {
+            $seq = $this->lockedSequence($key);
+            if ($nextNumber < $seq->next_number) {
+                throw new \InvalidArgumentException("The next {$key} number cannot be lower than {$seq->next_number}.");
+            }
+            $seq->update(['prefix' => strtoupper($prefix), 'padding' => $padding, 'next_number' => $nextNumber]);
+
+            return $seq->only(['prefix', 'padding', 'next_number']);
+        });
+    }
+
+    /** Current setting without consuming a number. */
+    public function current(string $key): array
+    {
+        return DB::transaction(fn () => $this->lockedSequence($key)->only(['prefix', 'padding', 'next_number']));
     }
 
     private function lockedSequence(string $key): NumberSequence

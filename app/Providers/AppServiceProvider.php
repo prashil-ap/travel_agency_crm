@@ -62,6 +62,9 @@ class AppServiceProvider extends ServiceProvider
         }
         Gate::policy(\App\Domain\TravelServices\Models\ServiceBooking::class, \App\Domain\TravelServices\Policies\ServiceBookingPolicy::class);
         Gate::policy(\App\Domain\TravelServices\Models\ServiceBookingGuest::class, \App\Domain\TravelServices\Policies\ServiceBookingPolicy::class);
+        Gate::policy(\App\Domain\Billing\Models\SalesDocument::class, \App\Domain\Billing\Policies\BillingPolicy::class);
+        Gate::policy(\App\Domain\Billing\Models\Receipt::class, \App\Domain\Billing\Policies\ReceiptPolicy::class);
+        Gate::policy(\App\Domain\Billing\Models\TaxRate::class, \App\Domain\Billing\Policies\TaxRatePolicy::class);
 
         if ($this->app->runningUnitTests()) {
             $this->loadMigrationsFrom(base_path('tests/Fixtures/migrations'));

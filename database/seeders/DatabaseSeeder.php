@@ -119,5 +119,26 @@ class DatabaseSeeder extends Seeder
                     'application_date' => now()->toDateString(), 'required_documents' => [['name' => 'Passport copy', 'received' => true], ['name' => 'Photo', 'received' => false]]]);
             auth()->forgetUser();
         });
+
+        // Sample invoice for the demo ticket, partly paid.
+        app(\App\Domain\Tenancy\TenantContext::class)->run($alpha, function () {
+            if (\App\Domain\Billing\Models\SalesDocument::exists()) {
+                return;
+            }
+            auth()->setUser(User::where('email', 'owner@alpha.test')->first());
+            app(\App\Domain\Billing\Services\BillingSettings::class)->update(['vat_number' => 'OM1100000000', 'address' => 'Ruwi, Muscat, Oman', 'phone' => '+968 2400 0000']);
+            $ticket = \App\Domain\Flights\Models\Ticket::first();
+            $customerId = $ticket->booking->customer_id;
+            $billing = app(\App\Domain\Billing\Services\BillingService::class);
+            $items = app(\App\Domain\Billing\Services\BillableItems::class)->forCustomer($customerId, 'OMR');
+
+            $invoice = $billing->issue($billing->createDraft(\App\Domain\Billing\Enums\DocumentType::Invoice, ['customer_id' => $customerId], [
+                ['source' => "ticket:{$ticket->id}", 'description' => $items["ticket:{$ticket->id}"]['description'], 'quantity' => 1, 'unit_price' => $ticket->selling_price,
+                    'tax_rate_id' => \App\Domain\Billing\Models\TaxRate::where('code', 'ZERO')->value('id')],
+                ['description' => 'Service fee', 'quantity' => 1, 'unit_price' => '5.000', 'tax_rate_id' => \App\Domain\Billing\Models\TaxRate::where('code', 'VAT5')->value('id')],
+            ]));
+            $billing->recordReceipt(['customer_id' => $customerId, 'amount' => '50.000', 'method' => 'cash'], [['document_id' => $invoice->id, 'amount' => '50.000']]);
+            auth()->forgetUser();
+        });
     }
 }
