@@ -16,6 +16,7 @@ class DocumentNumberer
     public const DEFAULTS = [
         'customer' => 'CUS-',
         'supplier' => 'SUP-',
+        'booking' => 'BK-',
     ];
 
     public function next(string $key): string

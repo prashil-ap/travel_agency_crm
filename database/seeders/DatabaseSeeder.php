@@ -72,5 +72,32 @@ class DatabaseSeeder extends Seeder
                 ->each(fn ($c) => $c->contacts()->create(['name' => fake()->name(), 'position' => 'Travel coordinator', 'is_primary' => true]));
             \App\Domain\Parties\Models\Supplier::factory()->count(3)->create();
         });
+
+        // One sample ticketed booking (services enforce permissions, so act as the owner).
+        app(\App\Domain\Tenancy\TenantContext::class)->run($alpha, function () {
+            if (\App\Domain\Flights\Models\Booking::exists()) {
+                return;
+            }
+            auth()->setUser(User::where('email', 'owner@alpha.test')->first());
+            $airport = fn ($c) => \App\Domain\MasterData\Models\Airport::where('iata_code', $c)->value('id');
+            $wy = \App\Domain\MasterData\Models\Airline::where('iata_code', 'WY')->value('id');
+            $customer = \App\Domain\Parties\Models\Customer::first();
+
+            $booking = app(\App\Domain\Flights\Services\BookingService::class)->create([
+                'customer_id' => $customer->id, 'pnr' => 'WY7Q2K', 'booking_date' => now()->toDateString(), 'supplier_id' => \App\Domain\Parties\Models\Supplier::value('id'),
+            ]);
+            $pax = app(\App\Domain\Flights\Services\BookingService::class)->addPassenger($booking, ['traveller_id' => $customer->travellers()->value('id')]);
+            $out = now()->addDays(20)->setTime(8, 0);
+            app(\App\Domain\Flights\Services\TicketService::class)->issue($booking, [
+                'passenger_id' => $pax->id, 'airline_id' => $wy, 'ticket_number' => '910'.random_int(1000000000, 9999999999),
+                'currency' => 'OMR', 'purchase_cost' => '95.500', 'selling_price' => '112.000', 'baggage_allowance' => '30 kg',
+            ], [
+                ['airline_id' => $wy, 'flight_number' => 'WY601', 'departure_airport_id' => $airport('MCT'), 'arrival_airport_id' => $airport('DXB'),
+                    'departure_at' => $out->format('Y-m-d H:i'), 'arrival_at' => $out->copy()->addMinutes(75)->format('Y-m-d H:i'), 'booking_class' => 'Y'],
+                ['airline_id' => $wy, 'flight_number' => 'WY606', 'departure_airport_id' => $airport('DXB'), 'arrival_airport_id' => $airport('MCT'),
+                    'departure_at' => $out->copy()->addDays(7)->setTime(20, 0)->format('Y-m-d H:i'), 'arrival_at' => $out->copy()->addDays(7)->setTime(21, 10)->format('Y-m-d H:i'), 'booking_class' => 'Y'],
+            ]);
+            auth()->forgetUser();
+        });
     }
 }

@@ -30,6 +30,11 @@ class AppServiceProvider extends ServiceProvider
     {
         Model::shouldBeStrict(! $this->app->isProduction());
 
+        // Tenant isolation is owned by TenantContext + BelongsToTenant. Filament's own resource
+        // tenancy would (a) add a second, redundant scope and (b) overwrite tenant_id on ANY model
+        // created while a panel tenant is set, even code deliberately running for another tenant.
+        \Filament\Resources\Resource::scopeToTenant(false);
+
         // Level-3 tenant permissions (module-aware). Only catalogue abilities are answered here;
         // everything else falls through to policies.
         Gate::before(function ($user, string $ability) {
@@ -52,6 +57,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(\App\Domain\MasterData\Models\Airport::class, \App\Domain\MasterData\Policies\CataloguePolicy::class);
         Gate::policy(\App\Domain\MasterData\Models\ServiceCategory::class, \App\Domain\MasterData\Policies\ServiceCategoryPolicy::class);
         Gate::policy(\App\Domain\MasterData\Models\ExchangeRate::class, \App\Domain\MasterData\Policies\ExchangeRatePolicy::class);
+        foreach ([\App\Domain\Flights\Models\Booking::class, \App\Domain\Flights\Models\BookingPassenger::class, \App\Domain\Flights\Models\Ticket::class, \App\Domain\Flights\Models\TicketSegment::class] as $flightModel) {
+            Gate::policy($flightModel, \App\Domain\Flights\Policies\BookingPolicy::class);
+        }
 
         if ($this->app->runningUnitTests()) {
             $this->loadMigrationsFrom(base_path('tests/Fixtures/migrations'));

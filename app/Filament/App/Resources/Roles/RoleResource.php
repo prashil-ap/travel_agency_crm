@@ -44,6 +44,12 @@ class RoleResource extends Resource
         return Module::Staff;
     }
 
+    /** Roles are not BelongsToTenant (spatie loads them outside any tenant), so scope explicitly. */
+    public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder
+    {
+        return parent::getEloquentQuery()->forCurrentTenant();
+    }
+
     public static function canViewAny(): bool
     {
         return (bool) auth()->user()?->can('roles.manage');
