@@ -42,7 +42,7 @@ abstract class ServiceBookingResource extends Resource
 
     protected static ?string $model = ServiceBooking::class;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Bookings';
+    protected static string|\UnitEnum|null $navigationGroup = 'Travel operations';
 
     protected static ?string $recordTitleAttribute = 'reference';
 

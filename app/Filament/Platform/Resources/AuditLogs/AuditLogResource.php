@@ -24,6 +24,8 @@ class AuditLogResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Governance';
+
     protected static ?string $navigationLabel = 'Audit logs';
 
     protected static ?int $navigationSort = 90;

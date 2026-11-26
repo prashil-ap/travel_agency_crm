@@ -47,7 +47,7 @@ class CustomerResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Customers & suppliers';
+    protected static string|UnitEnum|null $navigationGroup = 'Contacts';
 
     protected static ?int $navigationSort = 1;
 

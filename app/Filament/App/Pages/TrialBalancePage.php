@@ -21,7 +21,7 @@ class TrialBalancePage extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Accounting';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 20;
 
     protected static ?string $title = 'Trial balance';
 

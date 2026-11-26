@@ -28,7 +28,7 @@ class FiscalYearResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Accounting';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 30;
 
     protected static ?string $navigationLabel = 'Fiscal years & periods';
 

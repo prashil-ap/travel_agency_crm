@@ -27,7 +27,7 @@ class AccountMappingsPage extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Accounting';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 31;
 
     protected static ?string $navigationLabel = 'Account mappings';
 

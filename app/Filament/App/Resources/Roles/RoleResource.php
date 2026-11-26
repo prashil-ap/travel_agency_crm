@@ -33,7 +33,9 @@ class RoleResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedKey;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Settings';
+    protected static string|UnitEnum|null $navigationGroup = 'Management';
+
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $navigationLabel = 'Roles & permissions';
 

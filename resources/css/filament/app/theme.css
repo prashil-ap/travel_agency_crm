@@ -1,0 +1,8 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import '../design-system.css';
+
+@source '../../../../app/Filament/App/**/*';
+@source '../../../../app/Filament/Shared/**/*';
+@source '../../../../resources/views/filament/app/**/*';
+@source '../../../../resources/views/filament/shared/**/*';
+@source '../../../../resources/views/platform/**/*';

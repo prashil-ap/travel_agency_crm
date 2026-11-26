@@ -1,0 +1,664 @@
+/*
+ * Travel Agency SaaS: design system
+ * ---------------------------------
+ * Shared by the agency (app) and platform panels. Imported AFTER Filament's theme so these rules
+ * refine its components through Filament's own class hooks (no vendor files are modified).
+ *
+ * Light-first: panels set ->darkMode(false), so no dark variants are needed here.
+ */
+
+/* ---------------------------------------------------------------- tokens */
+:root {
+    --ds-primary: #243b53;
+    --ds-primary-hover: #192f46;
+    --ds-secondary: #526579;
+    --ds-accent: #168c83;
+    --ds-accent-soft: #e6f4f3;
+
+    --ds-page: #f5f7fa;
+    --ds-surface: #ffffff;
+    --ds-surface-subtle: #f9fafb;
+    --ds-border: #e4e9ef;
+    --ds-border-strong: #d3dae3;
+
+    --ds-text: #202b38;
+    --ds-text-secondary: #667586;
+    --ds-text-muted: #8a96a3;
+
+    --ds-success: #21865b;
+    --ds-warning: #b7791f;
+    --ds-danger: #c24141;
+    --ds-info: #2f6f9f;
+
+    /* Sidebar (deep navy, distinct from content) */
+    --ds-sidebar: #15273a;
+    --ds-sidebar-hover: #1d3349;
+    --ds-sidebar-active: #22405c;
+    --ds-sidebar-text: #c3ceda;
+    --ds-sidebar-text-strong: #ffffff;
+    --ds-sidebar-group: #7d8fa3;
+    --ds-sidebar-border: #213549;
+
+    --ds-radius-sm: 4px;
+    --ds-radius: 6px;
+    --ds-radius-lg: 8px;
+    --ds-shadow-sm: 0 1px 2px rgb(16 24 40 / 0.04);
+    --ds-shadow-pop: 0 8px 24px rgb(16 24 40 / 0.12), 0 2px 6px rgb(16 24 40 / 0.06);
+    --ds-ring: 0 0 0 3px rgb(22 140 131 / 0.18);
+
+    --ds-topbar-h: 3.5rem;
+}
+
+/* ---------------------------------------------------------------- base */
+html {
+    color-scheme: light;
+}
+
+body.fi-body {
+    background: var(--ds-page);
+    color: var(--ds-text);
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Figures line up in tables, totals and summaries */
+.fi-ta-table,
+.fi-ta-text,
+.fi-in-text,
+.ds-num,
+.ds-report td,
+.fi-wi-stats-overview-stat-value {
+    font-variant-numeric: tabular-nums;
+}
+
+::selection {
+    background: rgb(22 140 131 / 0.2);
+}
+
+/* ---------------------------------------------------------------- sidebar */
+.fi-sidebar {
+    background: var(--ds-sidebar) !important;
+    border-inline-end: 1px solid var(--ds-sidebar-border);
+    box-shadow: none !important;
+}
+
+.fi-sidebar-header {
+    background: var(--ds-sidebar) !important;
+    border-bottom: 1px solid var(--ds-sidebar-border) !important;
+    box-shadow: none !important;
+    height: var(--ds-topbar-h);
+}
+
+.fi-sidebar .fi-logo,
+.fi-sidebar .fi-sidebar-header .fi-icon-btn {
+    color: var(--ds-sidebar-text-strong);
+}
+
+.fi-sidebar-nav {
+    padding-block: 0.75rem 1.5rem;
+    padding-inline: 0.625rem;
+    gap: 1.25rem;
+    scrollbar-width: thin;
+    scrollbar-color: #2b4560 transparent;
+}
+
+.fi-sidebar-group-label {
+    color: var(--ds-sidebar-group) !important;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.fi-sidebar-group-btn {
+    padding-inline: 0.625rem;
+}
+
+.fi-sidebar-group-btn .fi-icon,
+.fi-sidebar-group-collapse-btn {
+    color: var(--ds-sidebar-group) !important;
+}
+
+.fi-sidebar-group-items {
+    gap: 1px;
+}
+
+.fi-sidebar-item-btn {
+    position: relative;
+    border-radius: var(--ds-radius);
+    padding-block: 0.4375rem;
+    padding-inline: 0.625rem;
+    transition: background-color 120ms ease, color 120ms ease;
+}
+
+.fi-sidebar-item-btn:hover,
+.fi-sidebar-item-btn:focus-visible {
+    background: var(--ds-sidebar-hover) !important;
+}
+
+.fi-sidebar-item-label {
+    color: var(--ds-sidebar-text) !important;
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.fi-sidebar-item-icon {
+    color: #8ea1b5 !important;
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background: var(--ds-sidebar-active) !important;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn::before {
+    content: '';
+    position: absolute;
+    inset-block: 0.4rem;
+    inset-inline-start: -0.625rem;
+    width: 3px;
+    border-start-end-radius: 3px;
+    border-end-end-radius: 3px;
+    background: var(--ds-accent);
+}
+
+.fi-sidebar-item.fi-active .fi-sidebar-item-label {
+    color: var(--ds-sidebar-text-strong) !important;
+    font-weight: 600;
+}
+
+.fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+    color: #5fc6bd !important;
+}
+
+.fi-sidebar-item-grouped-border-part {
+    background: #2b4560 !important;
+}
+
+/* Organisation switcher at the top of the sidebar */
+.fi-sidebar .fi-tenant-menu-trigger {
+    border-radius: var(--ds-radius);
+    background: rgb(255 255 255 / 0.04);
+    border: 1px solid var(--ds-sidebar-border);
+}
+
+.fi-sidebar .fi-tenant-menu-trigger:hover {
+    background: var(--ds-sidebar-hover);
+}
+
+.fi-sidebar .fi-tenant-menu-trigger-tenant-name {
+    color: var(--ds-sidebar-text-strong);
+}
+
+.fi-sidebar .fi-tenant-menu-trigger-current-tenant-label {
+    color: var(--ds-sidebar-group);
+}
+
+.fi-sidebar-footer {
+    border-top: 1px solid var(--ds-sidebar-border);
+}
+
+/* ---------------------------------------------------------------- topbar */
+.fi-topbar-ctn {
+    box-shadow: none !important;
+}
+
+.fi-topbar {
+    background: var(--ds-surface) !important;
+    border-bottom: 1px solid var(--ds-border);
+    box-shadow: none !important;
+    min-height: var(--ds-topbar-h);
+}
+
+.fi-topbar .fi-icon-btn {
+    color: var(--ds-secondary);
+}
+
+.fi-global-search-field .fi-input-wrp {
+    background: var(--ds-surface-subtle);
+    min-width: 18rem;
+}
+
+.fi-user-avatar,
+.fi-tenant-avatar {
+    border-radius: var(--ds-radius) !important;
+}
+
+/* ---------------------------------------------------------------- page */
+.fi-main {
+    padding-inline: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+    .fi-main {
+        padding-inline: 2rem;
+    }
+}
+
+.fi-page-header-main-ctn {
+    gap: 1.25rem;
+    padding-block: 1.25rem 1.5rem;
+}
+
+.fi-header-heading {
+    font-size: 1.375rem !important;
+    line-height: 1.75rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em;
+    color: var(--ds-text);
+}
+
+.fi-header-subheading {
+    color: var(--ds-text-secondary);
+    font-size: 0.875rem;
+}
+
+.fi-breadcrumbs-item-label {
+    font-size: 0.75rem;
+    color: var(--ds-text-muted);
+}
+
+/* ---------------------------------------------------------------- sections / cards */
+.fi-section:not(.fi-section-not-contained),
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-fo-repeater-item {
+    background: var(--ds-surface);
+    border-radius: var(--ds-radius-lg) !important;
+    box-shadow: var(--ds-shadow-sm) !important;
+    --tw-ring-color: var(--ds-border) !important;
+}
+
+.fi-section-header {
+    padding-block: 0.875rem;
+    border-bottom: 1px solid var(--ds-border);
+}
+
+.fi-section-header-heading {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--ds-text);
+}
+
+.fi-section-header-description {
+    font-size: 0.8125rem;
+    color: var(--ds-text-secondary);
+}
+
+/* ---------------------------------------------------------------- tables */
+.fi-ta-header-cell {
+    background: var(--ds-surface-subtle);
+    padding-block: 0.625rem !important;
+}
+
+.fi-ta-header-cell,
+.fi-ta-header-cell button {
+    font-size: 0.6875rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ds-text-secondary) !important;
+}
+
+.fi-ta-row {
+    transition: background-color 100ms ease;
+}
+
+.fi-ta-row:hover {
+    background: #f7f9fb;
+}
+
+.fi-ta-cell {
+    padding-block: 0.6rem !important;
+}
+
+.fi-ta-text {
+    font-size: 0.8125rem;
+}
+
+.fi-ta-text-description {
+    color: var(--ds-text-muted);
+}
+
+.fi-ta-summary-row,
+.fi-ta-summary-header-row {
+    background: var(--ds-surface-subtle);
+    font-weight: 600;
+}
+
+.fi-ta-empty-state-heading {
+    font-weight: 600;
+    color: var(--ds-text);
+}
+
+.fi-pagination-item-btn {
+    border-radius: var(--ds-radius-sm);
+}
+
+/* ---------------------------------------------------------------- forms */
+.fi-fo-field-label-content {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--ds-text);
+}
+
+.fi-fo-field-label-required-mark {
+    color: var(--ds-danger) !important;
+}
+
+.fi-input-wrp {
+    border-radius: var(--ds-radius) !important;
+    box-shadow: none !important;
+    --tw-ring-color: var(--ds-border-strong) !important;
+    transition: box-shadow 120ms ease;
+}
+
+.fi-input-wrp:focus-within {
+    --tw-ring-color: var(--ds-accent) !important;
+    box-shadow: var(--ds-ring) !important;
+}
+
+.fi-input {
+    font-size: 0.875rem;
+}
+
+.fi-fo-field-wrp-error-message {
+    font-size: 0.75rem;
+}
+
+/* ---------------------------------------------------------------- buttons */
+.fi-btn {
+    border-radius: var(--ds-radius) !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+    transition: background-color 120ms ease, box-shadow 120ms ease, transform 60ms ease;
+}
+
+.fi-btn:active {
+    transform: translateY(0.5px);
+}
+
+.fi-btn:focus-visible,
+.fi-icon-btn:focus-visible {
+    box-shadow: var(--ds-ring) !important;
+    outline: none;
+}
+
+.fi-icon-btn {
+    border-radius: var(--ds-radius) !important;
+}
+
+/* ---------------------------------------------------------------- badges / status */
+.fi-badge {
+    border-radius: var(--ds-radius-sm) !important;
+    font-weight: 500 !important;
+    font-size: 0.6875rem !important;
+    letter-spacing: 0.01em;
+    padding-block: 0.125rem !important;
+}
+
+/* ---------------------------------------------------------------- tabs */
+.fi-tabs {
+    border-radius: var(--ds-radius-lg) !important;
+    box-shadow: none !important;
+}
+
+.fi-tabs-item.fi-active {
+    color: var(--ds-primary) !important;
+}
+
+/* ---------------------------------------------------------------- dropdowns / modals / toasts */
+.fi-dropdown-panel {
+    border-radius: var(--ds-radius-lg) !important;
+    box-shadow: var(--ds-shadow-pop) !important;
+    --tw-ring-color: var(--ds-border) !important;
+}
+
+.fi-dropdown-list-item {
+    border-radius: var(--ds-radius-sm);
+    font-size: 0.8125rem;
+}
+
+.fi-modal-window {
+    border-radius: 10px !important;
+    box-shadow: var(--ds-shadow-pop) !important;
+}
+
+.fi-modal-heading {
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+}
+
+.fi-modal-header {
+    border-bottom: 1px solid var(--ds-border);
+}
+
+.fi-modal-footer {
+    border-top: 1px solid var(--ds-border);
+    background: var(--ds-surface-subtle);
+    border-end-start-radius: 10px;
+    border-end-end-radius: 10px;
+}
+
+.fi-no-notification {
+    border-radius: var(--ds-radius-lg) !important;
+    box-shadow: var(--ds-shadow-pop) !important;
+}
+
+/* ---------------------------------------------------------------- stats (platform dashboard) */
+.fi-wi-stats-overview-stat-label {
+    font-size: 0.75rem !important;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ds-text-secondary) !important;
+}
+
+.fi-wi-stats-overview-stat-value {
+    font-size: 1.5rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em;
+}
+
+/* ---------------------------------------------------------------- login / simple layout */
+.fi-simple-layout {
+    background: var(--ds-page);
+}
+
+@media (min-width: 1024px) {
+    .fi-simple-layout:has(> .ds-auth-aside) {
+        display: grid;
+        grid-template-columns: minmax(22rem, 38%) 1fr;
+        align-items: stretch;
+        min-height: 100vh;
+        padding: 0;
+    }
+
+    .fi-simple-layout:has(> .ds-auth-aside) > .fi-simple-main-ctn {
+        align-self: center;
+    }
+
+    .fi-simple-layout > .ds-auth-aside {
+        display: flex;
+    }
+}
+
+.ds-auth-aside {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2.75rem 3rem;
+    background: var(--ds-sidebar);
+    color: var(--ds-sidebar-text);
+    position: relative;
+    overflow: hidden;
+}
+
+.ds-auth-aside::after {
+    /* quiet route-line motif, not a gradient */
+    content: '';
+    position: absolute;
+    inset: auto -20% -30% auto;
+    width: 32rem;
+    height: 32rem;
+    border: 1px solid rgb(255 255 255 / 0.06);
+    border-radius: 9999px;
+    box-shadow: 0 0 0 4rem rgb(255 255 255 / 0.02), 0 0 0 8rem rgb(255 255 255 / 0.015);
+}
+
+.ds-auth-aside h2 {
+    color: #fff;
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    max-width: 22rem;
+}
+
+.ds-auth-aside ul {
+    margin-top: 1.5rem;
+    display: grid;
+    gap: 0.625rem;
+    font-size: 0.875rem;
+}
+
+.ds-auth-aside li {
+    display: flex;
+    gap: 0.625rem;
+    align-items: baseline;
+}
+
+.ds-auth-aside li::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--ds-accent);
+    transform: translateY(-2px);
+}
+
+.fi-simple-main-ctn {
+    padding-block: 2rem;
+}
+
+.fi-simple-main {
+    box-shadow: none !important;
+    border: 1px solid var(--ds-border);
+    border-radius: 10px !important;
+    --tw-ring-color: transparent !important;
+}
+
+.fi-simple-header-heading {
+    font-size: 1.25rem !important;
+    font-weight: 600 !important;
+}
+
+/* ---------------------------------------------------------------- shared report tables (books, statements) */
+.ds-report {
+    width: 100%;
+    font-size: 0.8125rem;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.ds-report thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--ds-surface-subtle);
+    color: var(--ds-text-secondary);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-align: start;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--ds-border);
+    white-space: nowrap;
+}
+
+.ds-report td {
+    padding: 0.45rem 0.75rem;
+    border-bottom: 1px solid #eef1f5;
+    vertical-align: top;
+}
+
+.ds-report .num,
+.ds-report th.num {
+    text-align: end;
+    white-space: nowrap;
+}
+
+.ds-report tr.ds-group td {
+    background: #f3f6f9;
+    font-weight: 600;
+    color: var(--ds-text);
+}
+
+.ds-report tr.ds-sub td {
+    color: var(--ds-text-secondary);
+}
+
+.ds-report tr.ds-total td {
+    font-weight: 600;
+    border-top: 1.5px solid var(--ds-text);
+    border-bottom: none;
+    background: var(--ds-surface);
+}
+
+.ds-report tr.ds-balance td {
+    font-weight: 500;
+    background: var(--ds-surface-subtle);
+}
+
+.ds-report a {
+    color: var(--ds-primary);
+    font-weight: 500;
+}
+
+.ds-report a:hover {
+    color: var(--ds-accent);
+    text-decoration: underline;
+}
+
+.ds-report .neg {
+    color: var(--ds-danger);
+}
+
+/* ---------------------------------------------------------------- print (accounting reports) */
+@media print {
+    .fi-sidebar,
+    .fi-topbar-ctn,
+    .fi-header-actions-ctn,
+    .ds-no-print,
+    form .fi-btn {
+        display: none !important;
+    }
+
+    .fi-main,
+    .fi-main-ctn {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    body.fi-body {
+        background: #fff;
+    }
+
+    .fi-section,
+    .fi-ta-ctn {
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    .ds-report thead th {
+        position: static;
+    }
+}
+
+/* ---------------------------------------------------------------- RTL refinements */
+[dir='rtl'] .ds-auth-aside::after {
+    inset: auto auto -30% -20%;
+}

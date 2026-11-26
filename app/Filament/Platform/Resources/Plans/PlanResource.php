@@ -20,6 +20,8 @@ class PlanResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Tenants & billing';
+
     public static function form(Schema $schema): Schema
     {
         return PlanForm::configure($schema);

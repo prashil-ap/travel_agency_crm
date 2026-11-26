@@ -2,7 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Shared\PanelAppearance;
 use Filament\Http\Middleware\Authenticate;
+use Filament\Navigation\NavigationGroup;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -23,13 +25,15 @@ class PlatformPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel
-            ->brandName('Platform Admin')
+        return PanelAppearance::apply($panel, 'platform')
             ->id('platform')
             ->path('platform')
+            ->viteTheme('resources/css/filament/platform/theme.css')
             ->login()
-            ->colors([
-                'primary' => Color::Slate,
+            ->navigationGroups([
+                NavigationGroup::make('Tenants & billing'),
+                NavigationGroup::make('Reference data')->collapsed(),
+                NavigationGroup::make('Governance'),
             ])
             ->discoverResources(in: app_path('Filament/Platform/Resources'), for: 'App\Filament\Platform\Resources')
             ->discoverPages(in: app_path('Filament/Platform/Pages'), for: 'App\Filament\Platform\Pages')
@@ -37,9 +41,7 @@ class PlatformPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Platform/Widgets'), for: 'App\Filament\Platform\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
+            ->widgets([])
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

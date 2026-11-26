@@ -44,7 +44,7 @@ class SupplierResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTruck;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Customers & suppliers';
+    protected static string|UnitEnum|null $navigationGroup = 'Contacts';
 
     protected static ?int $navigationSort = 2;
 

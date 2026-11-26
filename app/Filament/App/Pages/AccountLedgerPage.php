@@ -24,7 +24,7 @@ class AccountLedgerPage extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Accounting';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 21;
 
     protected static ?string $title = 'Account ledger';
 

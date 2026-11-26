@@ -6,6 +6,8 @@ use App\Domain\Platform\Enums\SubscriptionStatus;
 use App\Domain\Platform\Http\Middleware\EnsureTenantSubscriptionActive;
 use App\Domain\Tenancy\Http\Middleware\SetTenantContext;
 use App\Domain\Tenancy\Models\Tenant;
+use App\Filament\Shared\PanelAppearance;
+use Filament\Navigation\NavigationGroup;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -27,11 +29,20 @@ class AppPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel
+        return PanelAppearance::apply($panel, 'app')
             ->default()
-            ->brandName('Travel Agency')
             ->id('app')
+            ->navigationGroups([
+                NavigationGroup::make('Travel operations'),
+                NavigationGroup::make('Contacts'),
+                NavigationGroup::make('Sales & billing'),
+                NavigationGroup::make('Finance'),
+                NavigationGroup::make('Accounting'),
+                NavigationGroup::make('Management')->collapsed(),
+                NavigationGroup::make('Configuration')->collapsed(),
+            ])
             ->path('app')
+            ->viteTheme('resources/css/filament/app/theme.css')
             ->login()
             ->tenant(Tenant::class, slugAttribute: 'slug')
             ->tenantMiddleware([
@@ -45,18 +56,13 @@ class AppPanelProvider extends PanelProvider
                     ? view('platform.grace-banner', ['subscription' => $sub])->render()
                     : '';
             })
-            ->colors([
-                'primary' => Color::Sky,
-            ])
             ->discoverResources(in: app_path('Filament/App/Resources'), for: 'App\Filament\App\Resources')
             ->discoverPages(in: app_path('Filament/App/Pages'), for: 'App\Filament\App\Pages')
             ->pages([
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/App/Widgets'), for: 'App\Filament\App\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
+            ->widgets([])
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

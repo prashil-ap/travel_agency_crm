@@ -24,7 +24,7 @@ class CustomerStatement extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentChartBar;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Billing';
+    protected static string|UnitEnum|null $navigationGroup = 'Sales & billing';
 
     protected static ?int $navigationSort = 6;
 

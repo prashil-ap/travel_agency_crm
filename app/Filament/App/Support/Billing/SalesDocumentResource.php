@@ -43,7 +43,7 @@ abstract class SalesDocumentResource extends Resource
 
     protected static ?string $model = SalesDocument::class;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Billing';
+    protected static string|\UnitEnum|null $navigationGroup = 'Sales & billing';
 
     protected static ?string $recordTitleAttribute = 'number';
 

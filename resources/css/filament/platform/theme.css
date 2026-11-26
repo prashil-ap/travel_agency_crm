@@ -1,0 +1,16 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import '../design-system.css';
+
+/* Platform (SaaS operator) identity: same system, slate-teal sidebar to separate it clearly from agency workspaces. */
+:root {
+    --ds-sidebar: #10302f;
+    --ds-sidebar-hover: #164140;
+    --ds-sidebar-active: #1b4f4d;
+    --ds-sidebar-border: #1a3f3e;
+    --ds-sidebar-group: #7fa6a3;
+}
+
+@source '../../../../app/Filament/Platform/**/*';
+@source '../../../../app/Filament/Shared/**/*';
+@source '../../../../resources/views/filament/platform/**/*';
+@source '../../../../resources/views/filament/shared/**/*';
