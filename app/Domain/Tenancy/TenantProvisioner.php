@@ -16,6 +16,7 @@ class TenantProvisioner
         private RoleProvisioner $roles,
         private ServiceCategoryProvisioner $categories,
         private \App\Domain\Billing\TaxRateProvisioner $taxRates,
+        private \App\Domain\Accounting\ChartProvisioner $chart,
     ) {}
 
     public function provision(Tenant $tenant): void
@@ -23,5 +24,6 @@ class TenantProvisioner
         $this->roles->provision($tenant);
         $this->categories->provision($tenant);
         $this->taxRates->provision($tenant);
+        $this->chart->provision($tenant);
     }
 }

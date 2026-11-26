@@ -65,6 +65,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(\App\Domain\Billing\Models\SalesDocument::class, \App\Domain\Billing\Policies\BillingPolicy::class);
         Gate::policy(\App\Domain\Billing\Models\Receipt::class, \App\Domain\Billing\Policies\ReceiptPolicy::class);
         Gate::policy(\App\Domain\Billing\Models\TaxRate::class, \App\Domain\Billing\Policies\TaxRatePolicy::class);
+        foreach ([\App\Domain\Accounting\Models\Account::class, \App\Domain\Accounting\Models\JournalEntry::class, \App\Domain\Accounting\Models\FiscalYear::class, \App\Domain\Accounting\Models\AccountingPeriod::class] as $accountingModel) {
+            Gate::policy($accountingModel, \App\Domain\Accounting\Policies\AccountingPolicy::class);
+        }
 
         if ($this->app->runningUnitTests()) {
             $this->loadMigrationsFrom(base_path('tests/Fixtures/migrations'));

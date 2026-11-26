@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Filament\App\Resources\JournalEntries\Pages;
+
+use App\Domain\Accounting\Exceptions\PostingRejected;
+use App\Domain\Accounting\Services\JournalVoucherService;
+use App\Filament\App\Resources\JournalEntries\JournalEntryResource;
+use Filament\Notifications\Notification;
+use Filament\Resources\Pages\CreateRecord;
+use Filament\Support\Exceptions\Halt;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Model;
+
+class CreateJournalEntry extends CreateRecord
+{
+    protected static string $resource = JournalEntryResource::class;
+
+    protected function handleRecordCreation(array $data): Model
+    {
+        try {
+            return app(JournalVoucherService::class)->postManual($data['entry_date'], $data['narration'], array_values($data['lines'] ?? []));
+        } catch (PostingRejected|AuthorizationException $e) {
+            Notification::make()->danger()->title('Not posted')->body($e->getMessage())->send();
+
+            throw new Halt;
+        }
+    }
+
+    protected function getCreatedNotificationTitle(): ?string
+    {
+        return 'Journal voucher posted';
+    }
+
+    protected function getRedirectUrl(): string
+    {
+        return static::getResource()::getUrl('view', ['record' => $this->record]);
+    }
+}

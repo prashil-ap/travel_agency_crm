@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Filament\App\Pages;
+
+use App\Domain\Accounting\Services\LedgerService;
+use App\Domain\Modules\Module;
+use App\Domain\Modules\ModuleAccess;
+use BackedEnum;
+use Filament\Forms\Components\DatePicker;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use UnitEnum;
+
+class TrialBalancePage extends Page
+{
+    protected string $view = 'filament.app.pages.trial-balance';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedScale;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Accounting';
+
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $title = 'Trial balance';
+
+    protected static ?string $slug = 'accounting/trial-balance';
+
+    public ?array $data = [];
+
+    public ?array $report = null;
+
+    public static function canAccess(): bool
+    {
+        return app(ModuleAccess::class)->enabled(Module::Accounting) && (bool) auth()->user()?->can('accounting.view');
+    }
+
+    public function mount(): void
+    {
+        $this->form->fill(['as_at' => now()->toDateString()]);
+        $this->run();
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema->statePath('data')->components([Grid::make(4)->schema([DatePicker::make('as_at')->label('As at')->required()])]);
+    }
+
+    public function run(): void
+    {
+        $tb = app(LedgerService::class)->trialBalance($this->form->getState()['as_at']);
+        $this->report = [
+            'rows' => array_map(fn ($r) => ['code' => $r['account']->code, 'name' => $r['account']->name, 'type' => $r['account']->type->label(),
+                'debit' => $r['debit'], 'credit' => $r['credit'], 'id' => $r['account']->id], $tb['rows']),
+            'debit_total' => $tb['debit_total'], 'credit_total' => $tb['credit_total'],
+        ];
+    }
+}

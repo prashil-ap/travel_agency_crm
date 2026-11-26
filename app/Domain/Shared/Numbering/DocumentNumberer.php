@@ -28,6 +28,10 @@ class DocumentNumberer
         'credit_note' => 'CN-',
         'debit_note' => 'DN-',
         'receipt' => 'RCT-',
+        // Accounting vouchers (one series per voucher type)
+        'jv_sales' => 'SV-', 'jv_purchase' => 'PV-', 'jv_payment' => 'PAY-', 'jv_receipt' => 'RV-',
+        'jv_contra' => 'CV-', 'jv_journal' => 'JV-', 'jv_expense' => 'EV-', 'jv_credit_note' => 'CNV-',
+        'jv_debit_note' => 'DNV-', 'jv_reversal' => 'REV-', 'jv_opening' => 'OB-', 'jv_closing' => 'YC-',
     ];
 
     public function next(string $key): string
