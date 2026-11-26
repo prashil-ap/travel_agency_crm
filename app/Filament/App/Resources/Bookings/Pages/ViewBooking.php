@@ -23,6 +23,21 @@ class ViewBooking extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('post')->label('Post tickets to accounts')->icon('heroicon-o-book-open')->color('success')
+                ->visible(fn () => auth()->user()->can('accounting.journal')
+                    && app(\App\Domain\Flights\Services\TicketPostingService::class)->enabled()
+                    && $this->record->tickets()->whereNull('financially_posted_at')->where('status', '!=', 'void')->exists())
+                ->requiresConfirmation()
+                ->modalDescription('Posts ticket purchase costs (and supplier charges/refunds) to the supplier\'s payable account. Posted tickets can no longer be edited; corrections go through cancellation, refund or reissue. Customer amounts are posted when you invoice.')
+                ->action(function () {
+                    try {
+                        $n = app(\App\Domain\Flights\Services\TicketPostingService::class)->postBooking($this->record);
+                        Notification::make()->success()->title("{$n} ticket(s) posted")->send();
+                        $this->record = $this->record->fresh();
+                    } catch (\App\Domain\Accounting\Exceptions\PostingRejected|\Illuminate\Auth\Access\AuthorizationException $e) {
+                        Notification::make()->danger()->title('Not posted')->body($e->getMessage())->send();
+                    }
+                }),
             EditAction::make(),
             Action::make('delete')->color('danger')->icon('heroicon-o-trash')
                 ->visible(fn () => Gate::allows('delete', $this->record))

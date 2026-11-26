@@ -57,6 +57,8 @@ class TicketsRelationManager extends RelationManager
                 TextColumn::make('profit_base')->label('Profit (base)'),
                 TextColumn::make('status')->badge()
                     ->formatStateUsing(fn (TicketStatus $state) => $state->label())->color(fn (TicketStatus $state) => $state->color()),
+                \Filament\Tables\Columns\IconColumn::make('financially_posted_at')->label('Posted')->boolean()
+                    ->state(fn (Ticket $record) => $record->isPosted()),
             ])
             ->headerActions([
                 Action::make('issue')->label('Add ticket')->icon('heroicon-o-plus')
@@ -141,7 +143,7 @@ class TicketsRelationManager extends RelationManager
         try {
             app()->call($callback);
             Notification::make()->success()->title($success)->send();
-        } catch (BookingRuleViolation|MissingExchangeRate|AuthorizationException $e) {
+        } catch (BookingRuleViolation|MissingExchangeRate|AuthorizationException|\App\Domain\Accounting\Exceptions\PostingRejected $e) {
             Notification::make()->danger()->title('Not saved')->body($e->getMessage())->send();
 
             throw new Halt;

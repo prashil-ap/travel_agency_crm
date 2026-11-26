@@ -146,27 +146,12 @@ class BookingService
      *
      * @return array{revenue:string, cost:string, profit:string, currency:string}
      */
+    /** Revenue / cost / profit in base currency (see BookingProfitability for the rules). */
     public function profitability(Booking $booking): array
     {
-        $tickets = $booking->tickets()->whereNotIn('status', [TicketStatus::Reissued, TicketStatus::Void])
-            ->get(['selling_price_base', 'purchase_cost_base']);
-        $events = TicketEvent::where('booking_id', $booking->id)->get();
+        $p = app(BookingProfitability::class)->forBooking($booking);
 
-        $revenue = Money::sub(
-            Money::add('0', ...$tickets->pluck('selling_price_base')->all(), ...$events->pluck('customer_charge_base')->all()),
-            Money::add('0', ...$events->pluck('customer_refund_base')->all()),
-        );
-        $cost = Money::sub(
-            Money::add('0', ...$tickets->pluck('purchase_cost_base')->all(), ...$events->pluck('supplier_charge_base')->all()),
-            Money::add('0', ...$events->pluck('supplier_refund_base')->all()),
-        );
-
-        return [
-            'revenue' => Money::round($revenue, 3),
-            'cost' => Money::round($cost, 3),
-            'profit' => Money::round(Money::sub($revenue, $cost), 3),
-            'currency' => $this->context->getOrFail()->base_currency,
-        ];
+        return ['revenue' => $p['revenue'], 'cost' => $p['cost'], 'profit' => $p['profit'], 'currency' => $this->context->getOrFail()->base_currency];
     }
 
     private function assertPnr(?string $pnr): void

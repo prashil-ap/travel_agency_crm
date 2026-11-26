@@ -46,7 +46,7 @@ class TicketEvent extends Model
     {
         static::updating(function (TicketEvent $e) {
             // Only accounting may stamp the posting time; nothing else ever changes.
-            if (array_diff(array_keys($e->getDirty()), ['financially_posted_at'])) {
+            if (array_diff(array_keys($e->getDirty()), ['financially_posted_at', 'journal_entry_id'])) {
                 throw new LogicException('Ticket history is append-only.');
             }
         });
@@ -61,5 +61,9 @@ class TicketEvent extends Model
     public function ticket(): BelongsTo
     {
         return $this->belongsTo(Ticket::class);
+    }
+    public function journalEntry(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(\App\Domain\Accounting\Models\JournalEntry::class);
     }
 }

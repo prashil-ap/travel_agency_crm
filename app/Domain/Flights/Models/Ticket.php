@@ -128,4 +128,8 @@ class Ticket extends Model
         return $this->segments->map(fn (TicketSegment $s) => $s->departureAirport?->iata_code)
             ->push($this->segments->last()?->arrivalAirport?->iata_code)->filter()->implode('-');
     }
+    public function journalEntry(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(\App\Domain\Accounting\Models\JournalEntry::class);
+    }
 }

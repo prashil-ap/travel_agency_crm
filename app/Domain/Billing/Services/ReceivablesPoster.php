@@ -54,7 +54,7 @@ class ReceivablesPoster
         // Group net revenue per account, converting at the document rate; last group absorbs rounding.
         $byAccount = [];
         foreach ($doc->lines as $line) {
-            $key = self::SALES_KEYS[$line->category?->code] ?? 'sales.other';
+            $key = self::SALES_KEYS[$line->category?->code] ?? $this->keyForSource($line) ?? 'sales.other';
             $byAccount[$key] = Money::add($byAccount[$key] ?? '0', $line->line_subtotal);
         }
         $net = Money::round(Money::sub($total, $tax), 3);
@@ -77,6 +77,32 @@ class ReceivablesPoster
             $doc->issue_date, "{$doc->type->label()} {$doc->number} – {$doc->customer->name}", $lines, $doc, "sales_document:{$doc->id}",
         );
         $doc->forceFill(['journal_entry_id' => $entry->id, 'financially_posted_at' => now()])->save();
+    }
+
+    /** Income account for a line billed from a ticket, service booking or one of their events. */
+    private function keyForSource(\App\Domain\Billing\Models\SalesDocumentLine $line): ?string
+    {
+        $class = $line->source_type ? (\Illuminate\Database\Eloquent\Relations\Relation::getMorphedModel($line->source_type) ?? $line->source_type) : null;
+        if (! $class || ! class_exists($class)) {
+            return null;
+        }
+        $with = match ($class) {
+            \App\Domain\Flights\Models\Ticket::class => ['booking'],
+            default => [],
+        };
+        $source = $class::query()->with($with)->find($line->source_id);
+        if (! $source) {
+            return null;
+        }
+
+        return match (true) {
+            $source instanceof \App\Domain\Flights\Models\Ticket => $source->booking?->type === \App\Domain\Flights\Enums\BookingType::DummyTicket ? 'sales.dummy_ticket' : 'sales.flight',
+            $source instanceof \App\Domain\Flights\Models\TicketEvent => in_array($source->type, [\App\Domain\Flights\Enums\TicketEventType::Reissued, \App\Domain\Flights\Enums\TicketEventType::DateChanged], true)
+                ? 'income.reissue_charges' : 'income.cancellation_charges',
+            $source instanceof \App\Domain\TravelServices\Models\ServiceBooking => 'sales.'.$source->module->value,
+            $source instanceof \App\Domain\TravelServices\Models\ServiceBookingEvent => 'income.cancellation_charges',
+            default => null,
+        };
     }
 
     public function postReceipt(Receipt $receipt): void

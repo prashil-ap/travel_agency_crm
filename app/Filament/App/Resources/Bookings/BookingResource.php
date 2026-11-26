@@ -114,16 +114,29 @@ class BookingResource extends Resource
                     TextEntry::make('p_revenue')->label('Revenue')->state(fn (Booking $record) => self::money($record, 'revenue')),
                     TextEntry::make('p_cost')->label('Cost')->state(fn (Booking $record) => self::money($record, 'cost')),
                     TextEntry::make('p_profit')->label('Profit')->weight('bold')->state(fn (Booking $record) => self::money($record, 'profit'))
-                        ->color(fn (Booking $record) => str_starts_with(app(BookingService::class)->profitability($record)['profit'], '-') ? 'danger' : 'success'),
+                        ->color(fn (Booking $record) => str_starts_with(self::figures($record)['profit'], '-') ? 'danger' : 'success'),
+                    TextEntry::make('p_margin')->label('Margin')->state(fn (Booking $record) => self::figures($record)['margin'] !== null ? self::figures($record)['margin'].'%' : '-'),
+                    TextEntry::make('p_invoiced')->label('Invoiced (net)')->state(fn (Booking $record) => self::money($record, 'invoiced')),
+                    TextEntry::make('p_not_invoiced')->label('Not yet invoiced')->state(fn (Booking $record) => self::money($record, 'not_invoiced'))
+                        ->color(fn (Booking $record) => (float) self::figures($record)['not_invoiced'] > 0 ? 'warning' : null),
+                    TextEntry::make('p_posted')->label('Tickets posted to accounts')
+                        ->state(fn (Booking $record) => self::figures($record)['posted'].' of '.self::figures($record)['tickets']),
                 ]),
         ]);
     }
 
+    /** Profitability figures, computed once per booking instance. */
+    private static function figures(Booking $booking): array
+    {
+        static $cache = null;
+        $cache ??= new \WeakMap;
+
+        return $cache[$booking] ??= app(\App\Domain\Flights\Services\BookingProfitability::class)->forBooking($booking);
+    }
+
     private static function money(Booking $booking, string $key): string
     {
-        $p = app(BookingService::class)->profitability($booking);
-
-        return "{$p['currency']} {$p[$key]}";
+        return app(\App\Domain\Tenancy\TenantContext::class)->getOrFail()->base_currency.' '.self::figures($booking)[$key];
     }
 
     public static function table(Table $table): Table

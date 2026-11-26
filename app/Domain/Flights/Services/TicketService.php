@@ -226,6 +226,9 @@ class TicketService
                 'new_ticket_id' => $new->id, 'new_ticket_number' => $number, 'old_segments' => $this->segmentSnapshot($old),
             ]);
             $this->event($new, TicketEventType::Issued, details: ['reissued_from' => $old->ticket_number] + $this->amountSnapshot($new));
+            if ($old->isPosted()) {
+                app(TicketPostingService::class)->post($new, authorize: false); // same fare: no new cost, just joins the posted chain
+            }
             $this->bookings->refreshStatus($old->booking);
 
             return $new->load('segments');
@@ -300,7 +303,12 @@ class TicketService
             }
         }
 
-        return TicketEvent::create($row);
+        $event = TicketEvent::create($row);
+        if ($ticket->isPosted()) {
+            app(TicketPostingService::class)->postEvent($event); // supplier side posts as it happens
+        }
+
+        return $event;
     }
 
     /** @return list<array> */
