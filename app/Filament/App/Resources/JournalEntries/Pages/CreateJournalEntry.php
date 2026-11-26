@@ -22,7 +22,7 @@ class CreateJournalEntry extends CreateRecord
             if ($result instanceof \App\Domain\Accounting\Models\PostingRequest) {
                 Notification::make()->success()->title('Sent for verification')
                     ->body('The voucher posts once another accountant approves it.')->send();
-                $this->redirect(\App\Filament\App\Pages\VerificationQueuePage::getUrl());
+                $this->redirect(\App\Filament\App\Resources\Verification\VerificationResource::getUrl());
 
                 throw new Halt;
             }

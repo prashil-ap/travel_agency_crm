@@ -65,3 +65,16 @@ function actingInTenant(Tenant $tenant): Tenant
 
     return $tenant;
 }
+
+/**
+ * Turn accountant verification off for a tenant so postings reach the ledger at once.
+ * Used by tests that exercise posting rules rather than the verification workflow.
+ */
+function postWithoutVerification(Tenant $tenant): Tenant
+{
+    $settings = $tenant->settings ?? [];
+    $settings['accounting'] = array_merge($settings['accounting'] ?? [], ['require_verification' => false]);
+    $tenant->forceFill(['settings' => $settings])->save();
+
+    return actingInTenant($tenant->refresh());
+}

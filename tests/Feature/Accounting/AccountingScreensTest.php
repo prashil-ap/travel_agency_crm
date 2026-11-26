@@ -37,7 +37,7 @@ beforeEach(function () {
     $this->actingAs($this->accountant);
     Filament::setCurrentPanel('app');
     Filament::setTenant($this->tenant);
-    actingInTenant($this->tenant);
+    postWithoutVerification($this->tenant);
 });
 
 function code(string $c): int

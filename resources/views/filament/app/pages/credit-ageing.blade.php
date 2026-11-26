@@ -5,7 +5,7 @@
     </form>
 
     @if ($report)
-        @php $buckets = \App\Domain\Parties\Services\AgeingService::BUCKETS; @endphp
+        @php $buckets = \App\Domain\Parties\Services\AgeingService::buckets(); @endphp
         <x-filament::section
             :heading="$report['side'] === 'suppliers' ? 'Supplier payables' : 'Customer receivables'"
             :description="'Outstanding by days past due, as at '.\Illuminate\Support\Carbon::parse($report['as_at'])->format('d M Y').'. Base currency.'">
@@ -25,7 +25,7 @@
                             <tr class="border-b border-gray-100">
                                 <td class="py-1.5 pe-3">{{ $row['name'] }} <span class="text-gray-500">({{ $row['code'] }})</span></td>
                                 @foreach (array_keys($buckets) as $k)
-                                    <td class="py-1.5 pe-3 text-end {{ $k === 'over90' && (float) $row[$k] ? 'text-danger-600 font-medium' : '' }}">{{ (float) $row[$k] ? $row[$k] : '' }}</td>
+                                    <td class="py-1.5 pe-3 text-end {{ (float) $row[$k] && $k !== 'current' ? ($k === 'over' ? 'text-danger-600 font-medium' : 'text-warning-600') : '' }}">{{ (float) $row[$k] ? $row[$k] : '' }}</td>
                                 @endforeach
                                 <td class="py-1.5 text-end font-medium">{{ $row['total'] }}</td>
                             </tr>

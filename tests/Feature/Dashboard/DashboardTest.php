@@ -31,7 +31,7 @@ beforeEach(function () {
     $this->tenant->refresh();
     $this->admin = staffWithRole($this->tenant, SystemRole::OrganisationAdmin, ['name' => 'Aisha Rahman']);
     $this->actingAs($this->admin);
-    actingInTenant($this->tenant);
+    postWithoutVerification($this->tenant);
     $this->customer = Customer::factory()->create();
 });
 

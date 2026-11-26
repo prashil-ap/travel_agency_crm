@@ -18,7 +18,30 @@ use Carbon\CarbonImmutable;
  */
 class AgeingService
 {
-    public const BUCKETS = ['current' => 'Not yet due', 'd30' => '1–30 days', 'd60' => '31–60 days', 'd90' => '61–90 days', 'over90' => 'Over 90 days'];
+    /**
+     * Bucket key => label, from the organisation's thresholds (default 7/15/30 days overdue):
+     * current "Not due", b1 "1–7 days", b2 "8–15 days", b3 "16–30 days", over "Above 30 days".
+     */
+    public static function buckets(): array
+    {
+        $out = ['current' => 'Not due'];
+        $from = 1;
+        foreach (app(\App\Domain\Accounting\Services\AccountingSettings::class)->ageingBuckets() as $i => $to) {
+            $out['b'.($i + 1)] = "{$from}–{$to} days";
+            $from = $to + 1;
+        }
+        $out['over'] = 'Above '.($from - 1).' days';
+
+        return $out;
+    }
+
+    /** Colour tone per bucket for the report. */
+    public static function tone(string $key): ?string
+    {
+        return match ($key) {
+            'current' => null, 'b1' => 'warning', 'over' => 'danger', default => 'warning',
+        };
+    }
 
     /** @return array{rows: list<array>, totals: array<string,string>} */
     public function customers(?string $asAt = null): array
@@ -49,16 +72,25 @@ class AgeingService
 
     private function bucket($items, CarbonImmutable $asAt): array
     {
-        $empty = array_fill_keys([...array_keys(self::BUCKETS), 'total'], '0');
+        $thresholds = app(\App\Domain\Accounting\Services\AccountingSettings::class)->ageingBuckets();
+        $empty = array_fill_keys([...array_keys(self::buckets()), 'total'], '0');
         $rows = [];
         foreach ($items as $i) {
             if (Money::compare($i['amount'], '0') <= 0 || ! $i['party']) {
                 continue;
             }
             $days = (int) CarbonImmutable::parse($i['due'])->startOfDay()->diffInDays($asAt->startOfDay(), false);
-            $key = match (true) {
-                $days <= 0 => 'current', $days <= 30 => 'd30', $days <= 60 => 'd60', $days <= 90 => 'd90', default => 'over90',
-            };
+            $key = 'over';
+            if ($days <= 0) {
+                $key = 'current';
+            } else {
+                foreach ($thresholds as $n => $limit) {
+                    if ($days <= $limit) {
+                        $key = 'b'.($n + 1);
+                        break;
+                    }
+                }
+            }
             $id = $i['party']->id;
             $rows[$id] ??= ['id' => $id, 'name' => $i['party']->name, 'code' => $i['party']->code] + $empty;
             $rows[$id][$key] = Money::add($rows[$id][$key], $i['amount']);

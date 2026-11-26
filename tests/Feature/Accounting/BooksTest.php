@@ -44,7 +44,7 @@ beforeEach(function () {
     $this->actingAs($this->accountant);
     Filament::setCurrentPanel('app');
     Filament::setTenant($this->tenant);
-    actingInTenant($this->tenant);
+    postWithoutVerification($this->tenant);
 
     $this->books = app(BooksService::class);
     $this->vouchers = app(CashBankVoucherService::class);

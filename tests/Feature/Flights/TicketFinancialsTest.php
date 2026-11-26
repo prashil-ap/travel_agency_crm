@@ -38,7 +38,7 @@ beforeEach(function () {
     $this->tenant->refresh();
     $this->admin = staffWithRole($this->tenant, SystemRole::OrganisationAdmin);
     $this->actingAs($this->admin);
-    actingInTenant($this->tenant);
+    postWithoutVerification($this->tenant);
 
     $this->supplier = Supplier::factory()->create();
     $this->customer = Customer::factory()->create();

@@ -42,7 +42,7 @@ beforeEach(function () {
     $this->tenant->refresh();
     $this->accountant = staffWithRole($this->tenant, SystemRole::Accountant);
     $this->staff = staffWithRole($this->tenant, SystemRole::BookingStaff);
-    actingInTenant($this->tenant);
+    postWithoutVerification($this->tenant);
     $this->actingAs($this->accountant);
     $this->billing = app(BillingService::class);
     $this->customer = Customer::factory()->create();
@@ -219,7 +219,7 @@ it('ages receivables and payables into buckets, including unpaid credit expenses
 
     $c = app(AgeingService::class)->customers();
     expect($c['rows'])->toHaveCount(1)
-        ->and($c['totals'])->toMatchArray(['current' => '10.000', 'd30' => '20.000', 'd60' => '30.000', 'd90' => '40.000', 'over90' => '50.000', 'total' => '150.000']);
+        ->and($c['totals'])->toMatchArray(['current' => '10.000', 'b1' => '0.000', 'b2' => '20.000', 'b3' => '0.000', 'over' => '120.000', 'total' => '150.000']);
 
     $supplier = Supplier::factory()->create(['payment_terms_days' => 0]);
     $payables = app(PayablesService::class);
@@ -237,7 +237,7 @@ it('ages receivables and payables into buckets, including unpaid credit expenses
 
     $s = app(AgeingService::class)->suppliers();
     expect($s['rows'][0]['name'])->toBe($supplier->name)
-        ->and($s['totals'])->toMatchArray(['d30' => '25.000', 'd60' => '80.000', 'total' => '105.000']);
+        ->and($s['totals'])->toMatchArray(['b1' => '25.000', 'over' => '80.000', 'total' => '105.000']);
 });
 
 it('serves the credit screens and issues with an override from the invoice page', function () {
