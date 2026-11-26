@@ -20,6 +20,8 @@ use UnitEnum;
 /** Customer account statement (opening balance, documents, receipts, running balance). */
 class CustomerStatement extends Page
 {
+    use \App\Filament\Shared\TranslatesPageLabels;
+
     protected string $view = 'filament.app.pages.customer-statement';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentChartBar;

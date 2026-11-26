@@ -20,6 +20,8 @@ use UnitEnum;
 
 class FiscalYearResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     use RequiresModule;
 
     protected static ?string $model = FiscalYear::class;

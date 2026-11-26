@@ -16,6 +16,8 @@ use Filament\Tables\Table;
 
 class PlanResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     protected static ?string $model = Plan::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;

@@ -16,6 +16,8 @@ use UnitEnum;
 /** Revenue, cost, profit and un-invoiced value per flight booking for a period (base currency). */
 class BookingProfitabilityPage extends Page
 {
+    use \App\Filament\Shared\TranslatesPageLabels;
+
     protected string $view = 'filament.app.pages.booking-profitability';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPresentationChartLine;

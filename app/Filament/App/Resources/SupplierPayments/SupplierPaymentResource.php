@@ -31,6 +31,8 @@ use UnitEnum;
 
 class SupplierPaymentResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     use RequiresModule;
 
     protected static ?string $model = SupplierPayment::class;

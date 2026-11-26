@@ -21,6 +21,8 @@ use UnitEnum;
 
 class ExchangeRateResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     protected static ?string $model = ExchangeRate::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCurrencyDollar;

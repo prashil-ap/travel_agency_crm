@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class AuditLogResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     protected static ?string $model = PlatformAuditLog::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;

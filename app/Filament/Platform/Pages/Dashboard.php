@@ -12,6 +12,8 @@ use Filament\Support\Icons\Heroicon;
 /** Platform operations overview (tenants, subscriptions, revenue, health). No tenant business data. */
 class Dashboard extends BaseDashboard
 {
+    use \App\Filament\Shared\TranslatesPageLabels;
+
     protected string $view = 'filament.platform.pages.dashboard';
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;

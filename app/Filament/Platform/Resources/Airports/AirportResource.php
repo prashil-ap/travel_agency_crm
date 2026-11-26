@@ -16,6 +16,8 @@ use UnitEnum;
 /** Shared platform catalogue (no tenant context: only platform records are visible). */
 class AirportResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     protected static ?string $model = Airport::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;

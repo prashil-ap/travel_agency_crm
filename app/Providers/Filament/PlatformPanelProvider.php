@@ -30,9 +30,9 @@ class PlatformPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/platform/theme.css')
             ->login()
             ->navigationGroups([
-                NavigationGroup::make('Tenants & billing'),
-                NavigationGroup::make('Reference data')->collapsed(),
-                NavigationGroup::make('Governance'),
+                NavigationGroup::make(fn () => __('Tenants & billing')),
+                NavigationGroup::make(fn () => __('Reference data'))->collapsed(),
+                NavigationGroup::make(fn () => __('Governance')),
             ])
             ->discoverResources(in: app_path('Filament/Platform/Resources'), for: 'App\Filament\Platform\Resources')
             ->discoverPages(in: app_path('Filament/Platform/Pages'), for: 'App\Filament\Platform\Pages')
@@ -52,6 +52,7 @@ class PlatformPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+                \App\Http\Middleware\SetLocale::class, // interface language (no tenant here)
+            ], isPersistent: true);
     }
 }

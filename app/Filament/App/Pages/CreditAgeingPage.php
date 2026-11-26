@@ -17,6 +17,8 @@ use UnitEnum;
 /** Customer receivables and supplier payables ageing (base currency). */
 class CreditAgeingPage extends Page
 {
+    use \App\Filament\Shared\TranslatesPageLabels;
+
     protected string $view = 'filament.app.pages.credit-ageing';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;

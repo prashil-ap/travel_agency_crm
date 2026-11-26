@@ -13,6 +13,8 @@ use UnitEnum;
 /** Shared behaviour for the accounting books: module + permission check, date range filter. */
 abstract class BookPage extends Page
 {
+    use \App\Filament\Shared\TranslatesPageLabels;
+
     protected static string|UnitEnum|null $navigationGroup = 'Accounting';
 
     public ?array $data = [];

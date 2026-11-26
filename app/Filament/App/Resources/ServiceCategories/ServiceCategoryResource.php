@@ -22,6 +22,8 @@ use UnitEnum;
 
 class ServiceCategoryResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     protected static ?string $model = ServiceCategory::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;

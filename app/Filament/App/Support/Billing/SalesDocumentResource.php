@@ -39,6 +39,8 @@ use Illuminate\Database\Eloquent\Model;
 /** Shared screen definition for quotations, invoices, credit notes and debit notes. */
 abstract class SalesDocumentResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     use RequiresModule;
 
     protected static ?string $model = SalesDocument::class;

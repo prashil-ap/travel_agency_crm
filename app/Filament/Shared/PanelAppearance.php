@@ -62,6 +62,16 @@ final class PanelAppearance
             ->renderHook(
                 PanelsRenderHook::SIMPLE_LAYOUT_START,
                 fn () => auth()->check() ? '' : view('filament.shared.auth-aside', ['variant' => $variant])->render(),
-            );
+            )
+            // Arabic / English: per-user language; Arabic renders right-to-left. SetLocale is
+            // registered by each panel provider (agency panel: tenant group, so the organisation's
+            // default language is known; platform panel: auth group). Laravel keeps only the first
+            // copy of a duplicated middleware, so it must be listed exactly once per panel.
+            ->userMenuItems([
+                \Filament\Actions\Action::make('language')
+                    ->label(fn () => app()->getLocale() === 'ar' ? 'English' : 'العربية')
+                    ->icon('heroicon-o-language')
+                    ->url(fn () => route('locale.switch', app()->getLocale() === 'ar' ? 'en' : 'ar')),
+            ]);
     }
 }

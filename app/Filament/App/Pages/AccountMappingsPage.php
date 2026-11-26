@@ -21,6 +21,8 @@ use UnitEnum;
 /** Which account each kind of automatic posting uses. */
 class AccountMappingsPage extends Page
 {
+    use \App\Filament\Shared\TranslatesPageLabels;
+
     protected string $view = 'filament.app.pages.billing-settings';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;

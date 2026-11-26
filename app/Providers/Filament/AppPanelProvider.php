@@ -32,13 +32,13 @@ class AppPanelProvider extends PanelProvider
             ->default()
             ->id('app')
             ->navigationGroups([
-                NavigationGroup::make('Travel operations'),
-                NavigationGroup::make('Contacts'),
-                NavigationGroup::make('Sales & billing'),
-                NavigationGroup::make('Finance'),
-                NavigationGroup::make('Accounting'),
-                NavigationGroup::make('Management')->collapsed(),
-                NavigationGroup::make('Configuration')->collapsed(),
+                NavigationGroup::make(fn () => __('Travel operations')),
+                NavigationGroup::make(fn () => __('Contacts')),
+                NavigationGroup::make(fn () => __('Sales & billing')),
+                NavigationGroup::make(fn () => __('Finance')),
+                NavigationGroup::make(fn () => __('Accounting')),
+                NavigationGroup::make(fn () => __('Management'))->collapsed(),
+                NavigationGroup::make(fn () => __('Configuration'))->collapsed(),
             ])
             ->path('app')
             ->viteTheme('resources/css/filament/app/theme.css')
@@ -49,6 +49,7 @@ class AppPanelProvider extends PanelProvider
             ->tenantMiddleware([
                 SetTenantContext::class,
                 EnsureTenantSubscriptionActive::class,
+                \App\Http\Middleware\SetLocale::class, // again, now that the organisation (default language) is known
             ], isPersistent: true)
             ->renderHook(PanelsRenderHook::CONTENT_START, function (): string {
                 $sub = view()->shared('tenantSubscription');

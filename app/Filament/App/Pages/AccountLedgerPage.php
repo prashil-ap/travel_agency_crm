@@ -18,6 +18,8 @@ use UnitEnum;
 /** General-ledger view of one account (Phase 11 adds the dedicated Day/Cash/Bank books). */
 class AccountLedgerPage extends Page
 {
+    use \App\Filament\Shared\TranslatesPageLabels;
+
     protected string $view = 'filament.app.pages.account-ledger';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentMagnifyingGlass;

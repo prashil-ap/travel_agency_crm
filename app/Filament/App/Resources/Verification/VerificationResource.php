@@ -27,6 +27,8 @@ use UnitEnum;
 
 class VerificationResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     use RequiresModule;
 
     protected static ?string $model = PostingRequest::class;

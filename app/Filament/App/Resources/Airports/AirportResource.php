@@ -15,6 +15,8 @@ use UnitEnum;
 
 class AirportResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     protected static ?string $model = Airport::class;
 
     /** Shows platform + own custom records (SharedCatalogue scope); never auto-attach to tenant. */

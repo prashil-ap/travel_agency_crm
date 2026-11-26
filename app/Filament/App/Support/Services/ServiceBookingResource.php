@@ -38,6 +38,8 @@ use Illuminate\Database\Eloquent\Builder;
  */
 abstract class ServiceBookingResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     use RequiresModule;
 
     protected static ?string $model = ServiceBooking::class;

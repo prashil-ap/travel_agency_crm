@@ -29,6 +29,8 @@ use UnitEnum;
 /** Staff = users with a membership in the current tenant. Global user fields are read-only here. */
 class StaffResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     use RequiresModule;
 
     protected static ?string $model = User::class;

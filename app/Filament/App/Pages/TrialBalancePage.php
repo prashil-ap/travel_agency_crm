@@ -15,6 +15,8 @@ use UnitEnum;
 
 class TrialBalancePage extends Page
 {
+    use \App\Filament\Shared\TranslatesPageLabels;
+
     protected string $view = 'filament.app.pages.trial-balance';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedScale;

@@ -16,6 +16,8 @@ use UnitEnum;
 
 class DailyReportPage extends Page
 {
+    use \App\Filament\Shared\TranslatesPageLabels;
+
     use ExportsReportTable;
 
     protected string $view = 'filament.app.pages.report';

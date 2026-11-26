@@ -27,6 +27,8 @@ use UnitEnum;
 
 class RoleResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     use RequiresModule;
 
     protected static ?string $model = Role::class;

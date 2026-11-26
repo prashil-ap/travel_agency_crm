@@ -15,6 +15,8 @@ use UnitEnum;
 /** Level 2: organisation admins switch entitled optional modules on/off. */
 class ModuleSettings extends Page
 {
+    use \App\Filament\Shared\TranslatesPageLabels;
+
     protected string $view = 'filament.app.pages.module-settings';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;

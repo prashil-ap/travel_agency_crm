@@ -38,6 +38,19 @@ class AppServiceProvider extends ServiceProvider
             $container::configureUsing(fn ($component) => $component->columnSpanFull());
         }
 
+        // Localisation: English labels are translation keys (lang/ar.json). Strings without an
+        // Arabic entry simply stay in English.
+        \Filament\Forms\Components\Field::configureUsing(fn ($c) => $c->translateLabel());
+        \Filament\Infolists\Components\Entry::configureUsing(fn ($c) => $c->translateLabel());
+        \Filament\Tables\Columns\Column::configureUsing(fn ($c) => $c->translateLabel());
+        \Filament\Actions\Action::configureUsing(fn ($c) => $c->translateLabel());
+        \Filament\Schemas\Components\Section::configureUsing(function ($section) {
+            $heading = $section->getHeading();
+            if (is_string($heading) && $heading !== '') {
+                $section->heading(__($heading));
+            }
+        });
+
         // Tenant isolation is owned by TenantContext + BelongsToTenant. Filament's own resource
         // tenancy would (a) add a second, redundant scope and (b) overwrite tenant_id on ANY model
         // created while a panel tenant is set, even code deliberately running for another tenant.

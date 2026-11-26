@@ -28,6 +28,8 @@ use UnitEnum;
 
 class ExpenseCategoryResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     use RequiresModule;
 
     protected static ?string $model = ExpenseCategory::class;

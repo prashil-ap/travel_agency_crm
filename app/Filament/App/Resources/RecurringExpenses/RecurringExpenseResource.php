@@ -32,6 +32,8 @@ use UnitEnum;
 
 class RecurringExpenseResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     use RequiresModule;
 
     protected static ?string $model = RecurringExpense::class;

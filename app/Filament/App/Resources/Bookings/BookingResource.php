@@ -41,6 +41,8 @@ use UnitEnum;
 
 class BookingResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     use RequiresModule;
 
     protected static ?string $model = Booking::class;

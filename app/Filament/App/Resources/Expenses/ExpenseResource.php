@@ -45,6 +45,8 @@ use UnitEnum;
 
 class ExpenseResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     use RequiresModule;
 
     protected static ?string $model = Expense::class;

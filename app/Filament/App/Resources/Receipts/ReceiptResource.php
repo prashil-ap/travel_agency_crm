@@ -36,6 +36,8 @@ use UnitEnum;
 
 class ReceiptResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     use RequiresModule;
 
     protected static ?string $model = Receipt::class;

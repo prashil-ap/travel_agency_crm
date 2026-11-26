@@ -9,6 +9,8 @@ use Filament\Support\Icons\Heroicon;
 /** Custom, role-aware agency dashboard (replaces Filament's widget dashboard). */
 class Dashboard extends BaseDashboard
 {
+    use \App\Filament\Shared\TranslatesPageLabels;
+
     protected string $view = 'filament.app.pages.dashboard';
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;

@@ -26,6 +26,8 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class TenantResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     protected static ?string $model = Tenant::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;

@@ -30,6 +30,8 @@ use UnitEnum;
 
 class AccountResource extends Resource
 {
+    use \App\Filament\Shared\TranslatesResourceLabels;
+
     use RequiresModule;
 
     protected static ?string $model = Account::class;

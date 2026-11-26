@@ -23,6 +23,8 @@ use UnitEnum;
 /** Record cash/bank receipts, payments and transfers (contra). */
 class CashBankEntryPage extends Page
 {
+    use \App\Filament\Shared\TranslatesPageLabels;
+
     protected string $view = 'filament.app.pages.books.cash-bank-entry';
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsUpDown;

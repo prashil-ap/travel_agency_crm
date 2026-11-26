@@ -20,6 +20,8 @@ use UnitEnum;
 /** Organisation billing details (printed on documents) and document numbering. */
 class BillingSettingsPage extends Page
 {
+    use \App\Filament\Shared\TranslatesPageLabels;
+
     protected string $view = 'filament.app.pages.billing-settings';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
