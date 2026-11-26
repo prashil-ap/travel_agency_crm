@@ -59,8 +59,9 @@ class CashBankEntryPage extends Page
             Select::make('account_id')->label('Account')->required()->searchable()->options(fn () => JournalEntryResource::accountOptions())->columnSpan(4),
             TextInput::make('amount')->required()->numeric()->minValue(0.001)->step('0.001')->columnSpan(2),
             Select::make('party')->label('Customer / supplier')->searchable()->columnSpan(3)
-                ->getSearchResultsUsing(fn (string $s) => JournalEntryResource::partySearch($s))
-                ->getOptionLabelUsing(fn ($v) => JournalEntryResource::partyLabel($v)),
+                // Filament injects closure arguments by NAME: they must be $search / $value.
+                ->getSearchResultsUsing(fn (string $search) => JournalEntryResource::partySearch($search))
+                ->getOptionLabelUsing(fn ($value) => JournalEntryResource::partyLabel($value)),
             TextInput::make('description')->maxLength(500)->columnSpan(3),
         ]);
     }
