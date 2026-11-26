@@ -119,7 +119,10 @@ class Expense extends Model
 
     public function paidTotal(): string
     {
-        return Money::round(Money::add($this->paid_at_entry, ...$this->payments()->pluck('amount')->all()), 3);
+        // Use already-loaded payments (lists eager-load them) instead of one query per expense.
+        $later = $this->relationLoaded('payments') ? $this->payments : $this->payments()->get(['amount']);
+
+        return Money::round(Money::add($this->paid_at_entry, ...$later->pluck('amount')->all()), 3);
     }
 
     public function balanceDue(): string

@@ -74,10 +74,30 @@ class Receipt extends Model
         return $this->morphMany(Attachment::class, 'attachable');
     }
 
+    /** Adds `allocated_total` in the same query, so unallocated() needs no per-row lookup. */
+    public function scopeWithAllocationTotals(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    {
+        if ($query->getQuery()->columns === null) {
+            $query->select('receipts.*');
+        }
+
+        return $query->selectSub(DocumentAllocation::query()->withoutGlobalScopes()->selectRaw('COALESCE(SUM(amount), 0)')
+            ->where('allocatable_type', $this->getMorphClass())->whereColumn('document_allocations.allocatable_id', 'receipts.id'), 'allocated_total');
+    }
+
     /** Received but not yet allocated to any invoice (customer advance). */
     public function unallocated(): string
     {
-        return $this->isVoid() ? '0.000' : Money::round(Money::sub($this->amount, Money::add('0', ...$this->allocations()->pluck('amount')->all())), 3);
+        if ($this->isVoid()) {
+            return '0.000';
+        }
+        $allocated = match (true) {
+            array_key_exists('allocated_total', $this->attributes) => (string) $this->attributes['allocated_total'],
+            $this->relationLoaded('allocations') => Money::add('0', ...$this->allocations->pluck('amount')->all()),
+            default => Money::add('0', ...$this->allocations()->pluck('amount')->all()),
+        };
+
+        return Money::round(Money::sub($this->amount, $allocated), 3);
     }
     public function journalEntry(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {

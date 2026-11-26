@@ -45,31 +45,25 @@ class CustomerCreditService
         ];
     }
 
+    /** Three aggregate queries, whatever the number of documents (no per-document lookups). */
     public function exposure(Customer $customer): string
     {
-        $owed = '0';
-        foreach ($this->openDocuments($customer)->get() as $doc) {
-            $owed = Money::add($owed, Money::mul($doc->outstanding(), $doc->exchange_rate));
-        }
-        foreach (Receipt::where('customer_id', $customer->id)->where('status', 'issued')->with('allocations')->get() as $r) {
-            $owed = Money::sub($owed, Money::mul($r->unallocated(), $r->exchange_rate));
-        }
-        foreach (SalesDocument::where('customer_id', $customer->id)->where('type', DocumentType::CreditNote)
-            ->whereIn('status', [DocumentStatus::Issued, DocumentStatus::PartiallyPaid])->get() as $cn) {
-            $owed = Money::sub($owed, Money::mul($cn->unapplied(), $cn->exchange_rate));
-        }
+        $owed = SalesDocument::sumOpenBase($this->openDocuments($customer));
 
-        return Money::round($owed, 3);
+        $receiptMorph = addslashes((new Receipt)->getMorphClass());
+        $unappliedReceipts = (string) Receipt::where('customer_id', $customer->id)->where('status', 'issued')->toBase()
+            ->selectRaw("COALESCE(SUM((receipts.amount - (SELECT COALESCE(SUM(a.amount), 0) FROM document_allocations a WHERE a.allocatable_type = '{$receiptMorph}' AND a.allocatable_id = receipts.id)) * receipts.exchange_rate), 0) AS s")
+            ->value('s');
+
+        $unappliedCredits = SalesDocument::sumOpenBase(SalesDocument::where('customer_id', $customer->id)->where('type', DocumentType::CreditNote)
+            ->whereIn('status', [DocumentStatus::Issued, DocumentStatus::PartiallyPaid]), applied: true);
+
+        return Money::round(Money::sub(Money::sub($owed, $unappliedReceipts), $unappliedCredits), 3);
     }
 
     public function overdue(Customer $customer): string
     {
-        $sum = '0';
-        foreach ($this->openDocuments($customer)->whereDate('due_date', '<', now()->toDateString())->get() as $doc) {
-            $sum = Money::add($sum, Money::mul($doc->outstanding(), $doc->exchange_rate));
-        }
-
-        return Money::round($sum, 3);
+        return SalesDocument::sumOpenBase($this->openDocuments($customer)->whereDate('due_date', '<', now()->toDateString()));
     }
 
     /**
@@ -89,9 +83,10 @@ class CustomerCreditService
         if ($status === CreditStatus::OnHold) {
             $problem = "{$customer->name}'s account is on hold: ".($customer->credit_hold_reason ?: 'no reason given').'.';
         } elseif ($customer->credit_enabled) {
-            $after = Money::add($this->exposure($customer), $amountBase);
+            $exposure = $this->exposure($customer);
+            $after = Money::add($exposure, $amountBase);
             if (Money::compare($after, $customer->credit_limit) > 0) {
-                $available = Money::round(Money::sub($customer->credit_limit, $this->exposure($customer)), 3);
+                $available = Money::round(Money::sub($customer->credit_limit, $exposure), 3);
                 $problem = "This exceeds {$customer->name}'s credit limit (limit {$customer->credit_limit}, available {$available}, this document {$amountBase}).";
             }
         }
@@ -124,7 +119,6 @@ class CustomerCreditService
     {
         return SalesDocument::where('customer_id', $customer->id)
             ->whereIn('type', [DocumentType::Invoice, DocumentType::DebitNote])
-            ->whereIn('status', [DocumentStatus::Issued, DocumentStatus::PartiallyPaid])
-            ->with('allocationsReceived');
+            ->whereIn('status', [DocumentStatus::Issued, DocumentStatus::PartiallyPaid]);
     }
 }

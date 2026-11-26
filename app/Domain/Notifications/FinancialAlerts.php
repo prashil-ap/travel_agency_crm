@@ -95,7 +95,7 @@ class FinancialAlerts
         $today = now()->startOfDay();
         $soon = $today->copy()->addDays(self::DUE_SOON_DAYS);
 
-        $open = SalesDocument::with('customer')->whereIn('type', [DocumentType::Invoice, DocumentType::DebitNote])
+        $open = SalesDocument::with('customer')->withAllocationTotals()->whereIn('type', [DocumentType::Invoice, DocumentType::DebitNote])
             ->whereIn('status', [DocumentStatus::Issued, DocumentStatus::PartiallyPaid])->whereNotNull('due_date')
             ->whereDate('due_date', '<=', $soon)->get();
         foreach ($open as $doc) {

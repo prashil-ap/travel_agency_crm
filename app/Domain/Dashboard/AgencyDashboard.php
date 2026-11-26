@@ -102,30 +102,21 @@ class AgencyDashboard
 
     private function sales(string $today, string $monthStart): array
     {
+        // All totals are computed by the database in single aggregate queries (scales to any volume);
+        // outstanding is valued at the rate each document was issued.
         $issued = fn () => SalesDocument::whereIn('type', [DocumentType::Invoice, DocumentType::DebitNote])
             ->whereIn('status', [DocumentStatus::Issued, DocumentStatus::PartiallyPaid, DocumentStatus::Paid]);
-        $open = SalesDocument::with('customer')->whereIn('type', [DocumentType::Invoice, DocumentType::DebitNote])
-            ->whereIn('status', [DocumentStatus::Issued, DocumentStatus::PartiallyPaid])->get();
-
-        $outstanding = $overdue = '0';
-        $overdueCount = 0;
-        foreach ($open as $doc) {
-            $base = Money::mul($doc->outstanding(), $doc->exchange_rate); // outstanding at the rate the document was issued
-            $outstanding = Money::add($outstanding, $base);
-            if ($doc->due_date && $doc->due_date->toDateString() < $today) {
-                $overdue = Money::add($overdue, $base);
-                $overdueCount++;
-            }
-        }
+        $open = fn () => SalesDocument::whereIn('type', [DocumentType::Invoice, DocumentType::DebitNote])
+            ->whereIn('status', [DocumentStatus::Issued, DocumentStatus::PartiallyPaid]);
+        $overdue = fn () => $open()->whereNotNull('due_date')->whereDate('due_date', '<', $today);
 
         return [
-            'invoiced_month' => Money::round(Money::add('0', ...$issued()->whereDate('issue_date', '>=', $monthStart)->pluck('total_base')->all()), 3),
-            'receipts_today' => Money::round(Money::add('0', ...Receipt::where('status', 'issued')->whereDate('receipt_date', $today)->pluck('amount_base')->all()), 3),
-            'outstanding' => Money::round($outstanding, 3),
-            'overdue' => Money::round($overdue, 3),
-            'overdue_count' => $overdueCount,
-            'overdue_list' => $open->filter(fn ($d) => $d->due_date && $d->due_date->toDateString() < $today)
-                ->sortBy('due_date')->take(6)->values(),
+            'invoiced_month' => Money::round((string) $issued()->whereDate('issue_date', '>=', $monthStart)->sum('total_base'), 3),
+            'receipts_today' => Money::round((string) Receipt::where('status', 'issued')->whereDate('receipt_date', $today)->sum('amount_base'), 3),
+            'outstanding' => SalesDocument::sumOpenBase($open()),
+            'overdue' => SalesDocument::sumOpenBase($overdue()),
+            'overdue_count' => $overdue()->count(),
+            'overdue_list' => $overdue()->with('customer')->withAllocationTotals()->orderBy('due_date')->limit(6)->get(),
             'recent_receipts' => Receipt::with('customer')->where('status', 'issued')->latest('id')->limit(5)->get(),
         ];
     }

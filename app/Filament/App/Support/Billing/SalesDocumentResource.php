@@ -197,6 +197,7 @@ abstract class SalesDocumentResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (\Illuminate\Database\Eloquent\Builder $query) => $query->with('customer'))
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('number')->searchable()->sortable()->weight('bold')->placeholder(__('Draft')),

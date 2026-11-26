@@ -47,13 +47,49 @@ class AgeingService
     public function customers(?string $asAt = null): array
     {
         $asAt = CarbonImmutable::parse($asAt ?? now());
-        $items = SalesDocument::with(['customer', 'allocationsReceived'])
+
+        // The database does the bucketing: one GROUP BY customer, open amount = (total − allocated) × rate,
+        // days overdue = DATEDIFF(as-at, due date). Exact DECIMAL arithmetic; scales to any volume.
+        $open = '((sales_documents.total - (SELECT COALESCE(SUM(a.amount), 0) FROM document_allocations a WHERE a.sales_document_id = sales_documents.id)) * sales_documents.exchange_rate)';
+        $days = 'DATEDIFF(?, COALESCE(sales_documents.due_date, sales_documents.issue_date))';
+        $cases = ["SUM(CASE WHEN {$days} <= 0 THEN {$open} ELSE 0 END) AS `current`"];
+        $bindings = [$asAt->toDateString()];
+        $from = 1;
+        foreach (app(\App\Domain\Accounting\Services\AccountingSettings::class)->ageingBuckets() as $i => $to) {
+            $cases[] = "SUM(CASE WHEN {$days} BETWEEN {$from} AND {$to} THEN {$open} ELSE 0 END) AS `b".($i + 1).'`';
+            $bindings[] = $asAt->toDateString();
+            $from = $to + 1;
+        }
+        $cases[] = "SUM(CASE WHEN {$days} >= {$from} THEN {$open} ELSE 0 END) AS `over`";
+        $bindings[] = $asAt->toDateString();
+
+        $grouped = SalesDocument::query()
             ->whereIn('type', [DocumentType::Invoice, DocumentType::DebitNote])
             ->whereIn('status', [DocumentStatus::Issued, DocumentStatus::PartiallyPaid])
-            ->whereDate('issue_date', '<=', $asAt)->get()
-            ->map(fn ($d) => ['party' => $d->customer, 'due' => $d->due_date ?? $d->issue_date, 'amount' => Money::mul($d->outstanding(), $d->exchange_rate)]);
+            ->whereDate('issue_date', '<=', $asAt)
+            ->toBase()
+            ->selectRaw('customer_id, '.implode(', ', $cases).", SUM({$open}) AS total", $bindings)
+            ->groupBy('customer_id')
+            ->get();
 
-        return $this->bucket($items, $asAt);
+        $customers = \App\Domain\Parties\Models\Customer::withTrashed()->whereIn('id', $grouped->pluck('customer_id'))->get(['id', 'name', 'code'])->keyBy('id');
+        $keys = [...array_keys(self::buckets()), 'total'];
+        $rows = [];
+        $totals = array_fill_keys($keys, '0');
+        foreach ($grouped as $g) {
+            if (Money::compare((string) $g->total, '0') <= 0 || ! ($c = $customers[$g->customer_id] ?? null)) {
+                continue;
+            }
+            $row = ['id' => $c->id, 'name' => $c->name, 'code' => $c->code];
+            foreach ($keys as $k) {
+                $row[$k] = Money::round((string) $g->{$k}, 3);
+                $totals[$k] = Money::add($totals[$k], $row[$k]);
+            }
+            $rows[] = $row;
+        }
+        usort($rows, fn ($a, $b) => Money::compare($b['total'], $a['total']));
+
+        return ['rows' => $rows, 'totals' => array_map(fn ($v) => Money::round($v, 3), $totals)];
     }
 
     /** @return array{rows: list<array>, totals: array<string,string>} */

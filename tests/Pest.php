@@ -15,7 +15,7 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->in('Feature');
+    ->in('Feature', 'Performance'); // Performance runs only with PERF=1 (not in the default suites)
 
 /** Create a user who is an active member of the given tenant. */
 function memberOf(Tenant $tenant, array $attributes = []): User

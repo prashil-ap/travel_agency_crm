@@ -70,7 +70,7 @@ class ReceiptResource extends Resource
         return SalesDocument::where('customer_id', $customerId)->where('currency', $currency)
             ->whereIn('type', [DocumentType::Invoice, DocumentType::DebitNote])
             ->whereIn('status', [DocumentStatus::Issued, DocumentStatus::PartiallyPaid])
-            ->orderBy('due_date')->get()
+            ->withAllocationTotals()->orderBy('due_date')->get()
             ->mapWithKeys(fn ($d) => [$d->id => "{$d->number} · due {$d->due_date?->format('d M')} · outstanding {$d->outstanding()}"])->all();
     }
 

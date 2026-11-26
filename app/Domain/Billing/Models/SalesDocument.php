@@ -10,6 +10,7 @@ use App\Domain\Shared\Money\Money;
 use App\Domain\Tenancy\Concerns\BelongsToTenant;
 use App\Domain\Tenancy\Concerns\ValidatesTenantParents;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -119,6 +120,25 @@ class SalesDocument extends Model
         return $this->morphMany(Attachment::class, 'attachable');
     }
 
+    /**
+     * Add the allocated totals as columns in the SAME query (no per-row lookups):
+     *   allocated_total – payments/credits applied TO this document (invoices, debit notes)
+     *   applied_total   – value this document applied to others (credit notes)
+     * outstanding() / unapplied() use them when present.
+     */
+    public function scopeWithAllocationTotals(Builder $query): Builder
+    {
+        if ($query->getQuery()->columns === null) {
+            $query->select($query->getModel()->getTable().'.*');
+        }
+
+        return $query
+            ->selectSub(DocumentAllocation::query()->withoutGlobalScopes()->selectRaw('COALESCE(SUM(amount), 0)')
+                ->whereColumn('document_allocations.sales_document_id', 'sales_documents.id'), 'allocated_total')
+            ->selectSub(DocumentAllocation::query()->withoutGlobalScopes()->selectRaw('COALESCE(SUM(amount), 0)')
+                ->where('allocatable_type', $this->getMorphClass())->whereColumn('document_allocations.allocatable_id', 'sales_documents.id'), 'applied_total');
+    }
+
     /** Amount still owed on an invoice / debit note. */
     public function outstanding(): string
     {
@@ -126,7 +146,7 @@ class SalesDocument extends Model
             return '0.000';
         }
 
-        return Money::round(Money::sub($this->total, Money::add('0', ...$this->allocationsReceived()->pluck('amount')->all())), 3);
+        return Money::round(Money::sub($this->total, $this->allocatedTotal('allocated_total', 'allocationsReceived')), 3);
     }
 
     /** Credit note value not yet applied to invoices. */
@@ -136,7 +156,33 @@ class SalesDocument extends Model
             return '0.000';
         }
 
-        return Money::round(Money::sub($this->total, Money::add('0', ...$this->allocationsMade()->pluck('amount')->all())), 3);
+        return Money::round(Money::sub($this->total, $this->allocatedTotal('applied_total', 'allocationsMade')), 3);
+    }
+
+    /**
+     * Σ outstanding (or unapplied, for credit notes) in BASE currency over a query, computed by the
+     * database in one statement: Σ (total − allocated) × document rate. MySQL DECIMAL arithmetic is
+     * exact, so no floating point is involved. $applied = true uses value applied *by* the document.
+     */
+    public static function sumOpenBase(Builder $query, bool $applied = false): string
+    {
+        $allocated = $applied
+            ? "(SELECT COALESCE(SUM(a.amount), 0) FROM document_allocations a WHERE a.allocatable_type = '".addslashes((new static)->getMorphClass())."' AND a.allocatable_id = sales_documents.id)"
+            : '(SELECT COALESCE(SUM(a.amount), 0) FROM document_allocations a WHERE a.sales_document_id = sales_documents.id)';
+        $value = (clone $query)->toBase()->selectRaw("COALESCE(SUM((sales_documents.total - {$allocated}) * sales_documents.exchange_rate), 0) AS s")->value('s');
+
+        return Money::round((string) $value, 3);
+    }
+
+    /** Pre-selected aggregate → loaded relation → one query (in that order of preference). */
+    private function allocatedTotal(string $column, string $relation): string
+    {
+        if (array_key_exists($column, $this->attributes)) {
+            return (string) $this->attributes[$column];
+        }
+        $rows = $this->relationLoaded($relation) ? $this->getRelation($relation) : $this->{$relation}()->get(['amount']);
+
+        return Money::add('0', ...$rows->pluck('amount')->all());
     }
 
     public function displayNumber(): string
