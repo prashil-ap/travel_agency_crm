@@ -42,7 +42,7 @@ class Receipt extends Model
     protected static function booted(): void
     {
         static::updating(function (Receipt $r) {
-            if (array_diff(array_keys($r->getDirty()), ['status', 'voided_at', 'voided_by', 'void_reason', 'financially_posted_at', 'updated_at'])) {
+            if (array_diff(array_keys($r->getDirty()), ['status', 'voided_at', 'voided_by', 'void_reason', 'financially_posted_at', 'journal_entry_id', 'updated_at'])) {
                 throw new LogicException('Receipts cannot be changed; void and re-enter instead.');
             }
         });
@@ -78,5 +78,9 @@ class Receipt extends Model
     public function unallocated(): string
     {
         return $this->isVoid() ? '0.000' : Money::round(Money::sub($this->amount, Money::add('0', ...$this->allocations()->pluck('amount')->all())), 3);
+    }
+    public function journalEntry(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(\App\Domain\Accounting\Models\JournalEntry::class);
     }
 }

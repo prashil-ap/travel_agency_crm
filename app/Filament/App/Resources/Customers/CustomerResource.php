@@ -95,6 +95,15 @@ class CustomerResource extends Resource
         ]);
     }
 
+    /** Credit summary, computed once per request per customer. */
+    public static function credit(Customer $customer): array
+    {
+        static $cache = null;
+        $cache ??= new \WeakMap;
+
+        return $cache[$customer] ??= app(\App\Domain\Parties\Services\CustomerCreditService::class)->summary($customer);
+    }
+
     public static function infolist(Schema $schema): Schema
     {
         return $schema->columns(3)->components([
@@ -124,8 +133,19 @@ class CustomerResource extends Resource
                         ->formatStateUsing(fn (CreditStatus $state) => $state->label())
                         ->color(fn (CreditStatus $state) => $state->color()),
                     TextEntry::make('credit_hold_reason')->placeholder('-')->visible(fn (Customer $record) => $record->credit_status !== CreditStatus::Active),
+                    TextEntry::make('credit_exposure')->label('Outstanding (net of unapplied payments)')
+                        ->state(fn (Customer $record) => static::credit($record)['exposure'])->weight('bold'),
+                    TextEntry::make('credit_overdue')->label('Overdue')->color('danger')
+                        ->state(fn (Customer $record) => static::credit($record)['overdue']),
+                    TextEntry::make('credit_available')->label('Available credit')
+                        ->visible(fn (Customer $record) => $record->credit_enabled)
+                        ->state(fn (Customer $record) => static::credit($record)['available'])
+                        ->color(fn (Customer $record) => (float) static::credit($record)['available'] < 0 ? 'danger' : 'success'),
+                    TextEntry::make('credit_utilisation')->label('Utilisation')
+                        ->visible(fn (Customer $record) => $record->credit_enabled && static::credit($record)['utilisation'] !== null)
+                        ->state(fn (Customer $record) => static::credit($record)['utilisation'].'%'),
                     TextEntry::make('balance_note')->hiddenLabel()->color('gray')
-                        ->state('Outstanding balance and available credit are calculated from the receivables ledger once accounting is enabled.'),
+                        ->state('Amounts are in the base currency, from issued invoices, debit notes, receipts and credit notes.'),
                 ]),
         ]);
     }

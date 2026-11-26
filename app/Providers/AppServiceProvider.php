@@ -48,6 +48,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(PlatformAuditLog::class, PlatformAuditLogPolicy::class);
 
         // Tenant business records
+        Gate::policy(\App\Domain\Payables\Models\SupplierBill::class, \App\Domain\Payables\Policies\SupplierBillPolicy::class);
+        Gate::policy(\App\Domain\Payables\Models\SupplierPayment::class, \App\Domain\Payables\Policies\SupplierPaymentPolicy::class);
         Gate::policy(\App\Domain\Expenses\Models\Expense::class, \App\Domain\Expenses\Policies\ExpensePolicy::class);
         Gate::policy(\App\Domain\Expenses\Models\ExpenseCategory::class, \App\Domain\Expenses\Policies\ExpenseCategoryPolicy::class);
         Gate::policy(\App\Domain\Expenses\Models\RecurringExpense::class, \App\Domain\Expenses\Policies\RecurringExpensePolicy::class);

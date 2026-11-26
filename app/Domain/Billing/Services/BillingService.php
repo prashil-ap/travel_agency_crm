@@ -31,7 +31,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * Quotations, invoices, credit/debit notes, receipts and allocations.
  * Rules: drafts are editable; issuing numbers, snapshots and locks a document; corrections use
- * credit/debit notes or void (only when nothing is allocated and nothing is posted).
+ * credit/debit notes or void (only when nothing is allocated; a posted document is voided by a
+ * reversal entry). Invoices and debit notes are checked against the customer's credit policy.
  */
 class BillingService
 {
@@ -48,6 +49,8 @@ class BillingService
         private ExchangeRateService $fx,
         private BillingSettings $settings,
         private AuditLogger $audit,
+        private ReceivablesPoster $poster,
+        private \App\Domain\Parties\Services\CustomerCreditService $credit,
     ) {}
 
     // ================================================================ drafts
@@ -131,11 +134,12 @@ class BillingService
     // ================================================================ issue & lifecycle
 
     /** Number, snapshot and lock the document (quotations become "Sent"). */
-    public function issue(SalesDocument $doc): SalesDocument
+    /** @param ?string $creditOverride reason, required when the charge breaks the customer's credit policy */
+    public function issue(SalesDocument $doc, ?string $creditOverride = null): SalesDocument
     {
         $this->authorize($doc->type === DocumentType::CreditNote ? 'invoices.credit_notes' : 'invoices.create');
 
-        return DB::transaction(function () use ($doc) {
+        return DB::transaction(function () use ($doc, $creditOverride) {
             $doc = SalesDocument::lockForUpdate()->findOrFail($doc->id);
             if (! $doc->isDraft()) {
                 throw new BillingRuleViolation('This document has already been issued.');
@@ -157,7 +161,12 @@ class BillingService
 
             $rate = $this->fx->rateFor($doc->currency, $doc->issue_date);
             $baseDecimals = Currency::decimalsFor($this->fx->baseCurrency());
-            $customer = $doc->customer;
+            // Lock the customer so concurrent charges are validated one after another.
+            $customer = Customer::lockForUpdate()->findOrFail($doc->customer_id);
+            $override = null;
+            if ($doc->type->isReceivable()) {
+                $override = $this->credit->assertCanCharge($customer, Money::round(Money::mul($doc->total, $rate), $baseDecimals), $doc, $creditOverride);
+            }
 
             $doc->forceFill([
                 'number' => $this->numbers->next($doc->type->sequenceKey()),
@@ -174,6 +183,8 @@ class BillingService
                 'seller_snapshot' => $this->settings->sellerSnapshot(),
                 'issued_at' => now(),
                 'issued_by' => auth()->id(),
+                'credit_override_reason' => $override,
+                'credit_override_by' => $override ? auth()->id() : null,
             ])->save();
 
             $this->audit->log('billing.issued', $doc, null, [
@@ -189,6 +200,7 @@ class BillingService
                 }
                 $this->refreshStatus($doc);
             }
+            $this->poster->postDocument($doc);
 
             return $doc;
         });
@@ -244,9 +256,6 @@ class BillingService
             if ($doc->isDraft() || $doc->status === DocumentStatus::Void) {
                 throw new BillingRuleViolation('Only issued documents can be voided (delete drafts instead).');
             }
-            if ($doc->financially_posted_at) {
-                throw new BillingRuleViolation('This document is posted to accounting; issue a credit note instead.');
-            }
             if ($doc->allocationsReceived()->exists()) {
                 throw new BillingRuleViolation('Payments or credit notes are allocated to this document. Remove them first.');
             }
@@ -257,6 +266,7 @@ class BillingService
             $affected = $doc->allocationsMade()->pluck('sales_document_id')->all();
             $doc->allocationsMade()->delete(); // a voided credit note releases what it settled
             $doc->forceFill(['status' => DocumentStatus::Void, 'voided_at' => now(), 'voided_by' => auth()->id(), 'void_reason' => mb_substr(trim($reason), 0, 255)])->save();
+            $this->poster->reverse($doc, $doc->void_reason);
             foreach (SalesDocument::whereIn('id', $affected)->get() as $target) {
                 $this->refreshStatus($target);
             }
@@ -312,6 +322,7 @@ class BillingService
                 $doc = SalesDocument::lockForUpdate()->find($a['document_id']) ?? throw new BillingRuleViolation('Invoice not found.');
                 $this->allocate($receipt, $doc, $a['amount'], $date);
             }
+            $this->poster->postReceipt($receipt);
 
             $this->audit->log('billing.receipt_recorded', $receipt, null, [
                 'number' => $receipt->number, 'amount' => $amount, 'currency' => $currency, 'method' => $method->value,
@@ -343,9 +354,6 @@ class BillingService
             if ($receipt->isVoid()) {
                 throw new BillingRuleViolation('This receipt is already void.');
             }
-            if ($receipt->financially_posted_at) {
-                throw new BillingRuleViolation('This receipt is posted to accounting; record a refund/adjustment instead.');
-            }
             if (trim($reason) === '') {
                 throw new BillingRuleViolation('A reason is required.');
             }
@@ -353,6 +361,7 @@ class BillingService
             $affected = $receipt->allocations()->pluck('sales_document_id')->all();
             $receipt->allocations()->delete();
             $receipt->forceFill(['status' => 'void', 'voided_at' => now(), 'voided_by' => auth()->id(), 'void_reason' => mb_substr(trim($reason), 0, 255)])->save();
+            $this->poster->reverse($receipt, $receipt->void_reason);
             foreach (SalesDocument::whereIn('id', $affected)->get() as $doc) {
                 $this->refreshStatus($doc);
             }

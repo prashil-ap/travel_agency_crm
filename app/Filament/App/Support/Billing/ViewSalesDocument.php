@@ -32,6 +32,19 @@ abstract class ViewSalesDocument extends ViewRecord
         return (bool) auth()->user()?->can($p);
     }
 
+    /** "Credit: limit 500.000 · available 120.000" for the issue confirmation. */
+    protected static function creditLine(SalesDocument $doc): string
+    {
+        $s = app(\App\Domain\Parties\Services\CustomerCreditService::class)->summary($doc->customer);
+        if ($s['status'] !== \App\Domain\Parties\Enums\CreditStatus::Active) {
+            return 'Account is '.str_replace('_', ' ', $s['status']->value).'.';
+        }
+
+        return $s['enabled']
+            ? "Customer credit: limit {$s['limit']}, currently owed {$s['exposure']}, available {$s['available']}."
+            : "Customer owes {$s['exposure']} (no credit limit set).";
+    }
+
     private function done(string $title): void
     {
         Notification::make()->success()->title($title)->send();
@@ -52,9 +65,14 @@ abstract class ViewSalesDocument extends ViewRecord
                 ->icon('heroicon-o-paper-airplane')->color('success')
                 ->visible(fn () => $doc()->isDraft() && static::getResource()::canCreate())
                 ->requiresConfirmation()
-                ->modalDescription('Issuing assigns the next number and locks the document. Corrections afterwards need a credit/debit note or void.')
-                ->action(function () use ($svc, $doc) {
-                    BillingPages::attempt(fn () => $svc()->issue($doc()));
+                ->modalDescription(fn () => 'Issuing assigns the next number and locks the document. Corrections afterwards need a credit/debit note or void.'
+                    .($doc()->type->isReceivable() ? ' '.static::creditLine($doc()) : ''))
+                ->schema(fn () => $doc()->type->isReceivable() && $this->can('credit.override_limit') ? [
+                    Textarea::make('credit_override')->label('Credit override reason')->rows(2)->maxLength(255)
+                        ->helperText('Only needed if this invoice exceeds the customer\'s credit limit or the account is on hold. Overrides are audited.'),
+                ] : [])
+                ->action(function (array $data) use ($svc, $doc) {
+                    BillingPages::attempt(fn () => $svc()->issue($doc(), $data['credit_override'] ?? null));
                     $this->done('Issued as '.$doc()->fresh()->number);
                 }),
 

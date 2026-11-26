@@ -70,10 +70,10 @@ it('derives every figure from real records and the ledger', function () {
         ->and($d['sales']['outstanding'])->toBe('200.000')
         ->and($d['sales']['overdue'])->toBe('200.000')
         ->and($d['sales']['overdue_count'])->toBe(1)
-        ->and($d['finance']['cash'])->toBe('450.000')
+        ->and($d['finance']['cash'])->toBe('550.000')
         ->and($d['finance']['bank'])->toBe('1700.000')
         ->and($d['finance']['today']['income'])->toBe('50.000')
-        ->and($d['finance']['month'])->toBe(['income' => '50.000', 'expense' => '300.000', 'profit' => '-250.000'])
+        ->and($d['finance']['month'])->toBe(['income' => '350.000', 'expense' => '300.000', 'profit' => '50.000'])
         ->and(end($d['finance']['months'])['label'])->toBe('Jun');
 });
 
@@ -93,7 +93,7 @@ it('renders the full dashboard for an organisation admin with quick actions', fu
     $this->get("/app/{$this->tenant->slug}")->assertOk()
         ->assertSeeInOrder(['Travel operations', 'Sales &amp; receivables', 'Finance'], false)
         ->assertSee('New booking')->assertSee('New invoice')->assertSee('Record receipt')
-        ->assertSee('DASH01')->assertSee('OMR 450.000')->assertSee('Recent activity');
+        ->assertSee('DASH01')->assertSee('OMR 550.000')->assertSee('Recent activity');
 });
 
 it('gives accountants a finance-first dashboard', function () {

@@ -25,7 +25,7 @@ class SalesDocument extends Model
     use BelongsToTenant, ValidatesTenantParents;
 
     /** Fields that may still change after a document is issued. */
-    private const MUTABLE_AFTER_ISSUE = ['status', 'voided_at', 'voided_by', 'void_reason', 'financially_posted_at', 'updated_at'];
+    private const MUTABLE_AFTER_ISSUE = ['status', 'voided_at', 'voided_by', 'void_reason', 'financially_posted_at', 'journal_entry_id', 'credit_override_reason', 'credit_override_by', 'updated_at'];
 
     protected $fillable = [
         'customer_id', 'related_document_id', 'issue_date', 'due_date', 'valid_until', 'currency',
@@ -142,5 +142,9 @@ class SalesDocument extends Model
     public function displayNumber(): string
     {
         return $this->number ?? 'Draft #'.$this->id;
+    }
+    public function journalEntry(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(\App\Domain\Accounting\Models\JournalEntry::class);
     }
 }

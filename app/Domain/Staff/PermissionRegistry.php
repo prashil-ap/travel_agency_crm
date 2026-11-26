@@ -94,7 +94,7 @@ final class PermissionRegistry
             ]);
         }
 
-        $add(Module::Suppliers, 'suppliers', $crud('suppliers') + ['payments' => 'Record supplier payments']);
+        $add(Module::Suppliers, 'suppliers', $crud('suppliers') + ['payments' => 'Record supplier payments', 'bills' => 'Record supplier bills (credit purchases)']);
         $add(Module::Credit, 'credit', [
             'view' => 'View customer credit', 'manage_limits' => 'Set credit limits and terms',
             'override_limit' => 'Override credit limits (with reason)', 'hold' => 'Place / release account holds',
