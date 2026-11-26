@@ -20,6 +20,7 @@ final class AccountKeys
         'supplier_advances' => '1210',
         'vat_input' => '1300',
         'payables' => '2100',
+        'accrued_expenses' => '2500',
         'customer_advances' => '2200',
         'vat_output' => '2300',
         'retained_earnings' => '3200',
@@ -56,7 +57,7 @@ final class AccountKeys
         'cash' => 'Cash', 'bank' => 'Bank (default)', 'receivables' => 'Customer receivables',
         'supplier_advances' => 'Supplier advances', 'vat_input' => 'VAT input', 'payables' => 'Supplier payables',
         'customer_advances' => 'Customer advances', 'vat_output' => 'VAT output', 'retained_earnings' => 'Retained earnings',
-        'opening_equity' => 'Opening balance equity',
+        'opening_equity' => 'Opening balance equity', 'accrued_expenses' => 'Accrued expenses',
     ];
 
     public static function label(string $key): string

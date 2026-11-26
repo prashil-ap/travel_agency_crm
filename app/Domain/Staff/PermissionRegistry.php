@@ -99,7 +99,7 @@ final class PermissionRegistry
             'view' => 'View customer credit', 'manage_limits' => 'Set credit limits and terms',
             'override_limit' => 'Override credit limits (with reason)', 'hold' => 'Place / release account holds',
         ]);
-        $add(Module::Expenses, 'expenses', $crud('expenses') + ['recurring' => 'Manage recurring expenses']);
+        $add(Module::Expenses, 'expenses', $crud('expenses') + ['recurring' => 'Manage recurring expenses', 'approve' => 'Approve / reject expenses and record expense payments']);
         $add(Module::Accounting, 'accounting', [
             'view' => 'View books and ledgers', 'journal' => 'Create journal vouchers',
             'cash' => 'Record cash / bank payments and receipts', 'verify' => 'Verify (approve / reject) financial entries',

@@ -28,6 +28,7 @@ class DocumentNumberer
         'credit_note' => 'CN-',
         'debit_note' => 'DN-',
         'receipt' => 'RCT-',
+        'expense' => 'EXP-',
         // Accounting vouchers (one series per voucher type)
         'jv_sales' => 'SV-', 'jv_purchase' => 'PV-', 'jv_payment' => 'PAY-', 'jv_receipt' => 'RV-',
         'jv_contra' => 'CV-', 'jv_journal' => 'JV-', 'jv_expense' => 'EV-', 'jv_credit_note' => 'CNV-',

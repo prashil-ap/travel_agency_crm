@@ -265,9 +265,9 @@ body.fi-body {
 .fi-wi-stats-overview-stat,
 .fi-fo-repeater-item {
     background: var(--ds-surface);
+    border: 1px solid var(--ds-border) !important; /* real border: Filament's ring is replaced by the shadow below */
     border-radius: var(--ds-radius-lg) !important;
     box-shadow: var(--ds-shadow-sm) !important;
-    --tw-ring-color: var(--ds-border) !important;
 }
 
 .fi-section-header {
@@ -347,16 +347,48 @@ body.fi-body {
     color: var(--ds-danger) !important;
 }
 
+/*
+ * Filament draws input borders as a ring (box-shadow). We use a real border instead so the
+ * outline can never be lost when shadows are restyled, and keep the shadow only for focus.
+ */
 .fi-input-wrp {
+    border: 1px solid var(--ds-border-strong) !important;
     border-radius: var(--ds-radius) !important;
+    background-color: var(--ds-surface);
     box-shadow: none !important;
-    --tw-ring-color: var(--ds-border-strong) !important;
-    transition: box-shadow 120ms ease;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.fi-input-wrp:hover {
+    border-color: #b9c3cf !important;
 }
 
 .fi-input-wrp:focus-within {
-    --tw-ring-color: var(--ds-accent) !important;
+    border-color: var(--ds-accent) !important;
     box-shadow: var(--ds-ring) !important;
+}
+
+/* Validation error state (Filament marks the wrapper with fi-invalid) */
+.fi-input-wrp.fi-invalid,
+.fi-fo-field-wrp:has(.fi-fo-field-wrp-error-message) .fi-input-wrp {
+    border-color: var(--ds-danger) !important;
+}
+
+.fi-input-wrp.fi-disabled,
+.fi-input-wrp:has(:disabled) {
+    background-color: var(--ds-surface-subtle);
+}
+
+/* Checkboxes, radios and toggles keep a visible outline too */
+.fi-checkbox-input,
+.fi-radio-input {
+    border: 1px solid var(--ds-border-strong) !important;
+    box-shadow: none !important;
+}
+
+.fi-checkbox-input:checked,
+.fi-radio-input:checked {
+    border-color: var(--ds-primary) !important;
 }
 
 .fi-input {
@@ -368,10 +400,10 @@ body.fi-body {
 }
 
 /* ---------------------------------------------------------------- buttons */
+/* No box-shadow override here: outlined/grey buttons draw their border with Filament's ring. */
 .fi-btn {
     border-radius: var(--ds-radius) !important;
     font-weight: 500 !important;
-    box-shadow: none !important;
     transition: background-color 120ms ease, box-shadow 120ms ease, transform 60ms ease;
 }
 
@@ -400,6 +432,7 @@ body.fi-body {
 
 /* ---------------------------------------------------------------- tabs */
 .fi-tabs {
+    border: 1px solid var(--ds-border) !important;
     border-radius: var(--ds-radius-lg) !important;
     box-shadow: none !important;
 }
@@ -410,9 +443,9 @@ body.fi-body {
 
 /* ---------------------------------------------------------------- dropdowns / modals / toasts */
 .fi-dropdown-panel {
+    border: 1px solid var(--ds-border) !important;
     border-radius: var(--ds-radius-lg) !important;
     box-shadow: var(--ds-shadow-pop) !important;
-    --tw-ring-color: var(--ds-border) !important;
 }
 
 .fi-dropdown-list-item {
@@ -625,6 +658,365 @@ body.fi-body {
 
 .ds-report .neg {
     color: var(--ds-danger);
+}
+
+/* ---------------------------------------------------------------- dashboard components */
+.ds-muted {
+    color: var(--ds-text-muted);
+}
+
+.ds-dash-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.25rem 0.25rem;
+}
+
+.ds-dash-head__eyebrow {
+    font-size: 0.75rem;
+    color: var(--ds-text-secondary);
+}
+
+.ds-dash-head__title {
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ds-text);
+    margin-top: 0.125rem;
+}
+
+.ds-dash-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.ds-dash-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--ds-border-strong);
+    border-radius: var(--ds-radius);
+    background: var(--ds-surface);
+    color: var(--ds-text);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.ds-dash-action:hover {
+    border-color: var(--ds-primary);
+    background: #f8fafc;
+}
+
+.ds-dash-action:first-child {
+    background: var(--ds-primary);
+    border-color: var(--ds-primary);
+    color: #fff;
+}
+
+.ds-dash-action:first-child:hover {
+    background: var(--ds-primary-hover);
+}
+
+.ds-dash-action__icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.ds-section-label {
+    margin-top: 0.75rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ds-text-secondary);
+}
+
+.ds-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-surface);
+    overflow: hidden;
+}
+
+.ds-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.875rem 1.125rem;
+    border-inline-end: 1px solid var(--ds-border);
+    margin-inline-end: -1px;
+    border-bottom: 1px solid var(--ds-border);
+    margin-bottom: -1px;
+}
+
+@media (max-width: 640px) {
+    .ds-metrics {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .ds-metric {
+        padding: 0.75rem 0.875rem;
+    }
+
+    .ds-metric__value {
+        font-size: 1.0625rem !important;
+    }
+
+    .ds-metric__hint {
+        display: none;
+    }
+}
+
+a.ds-metric:hover {
+    background: #f8fafc;
+}
+
+.ds-metric__label {
+    font-size: 0.75rem;
+    color: var(--ds-text-secondary);
+}
+
+.ds-metric__value {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ds-text);
+}
+
+.ds-metric__hint {
+    font-size: 0.6875rem;
+    color: var(--ds-text-muted);
+}
+
+.ds-metric--danger .ds-metric__value {
+    color: var(--ds-danger);
+}
+
+.ds-metric--warning .ds-metric__value {
+    color: var(--ds-warning);
+}
+
+.ds-metric--success .ds-metric__value {
+    color: var(--ds-success);
+}
+
+.ds-grid-2 {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 1280px) {
+    .ds-grid-2 {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.ds-panel {
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-lg);
+    overflow: hidden;
+    min-width: 0;
+}
+
+.ds-panel__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--ds-border);
+}
+
+.ds-panel__title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ds-text);
+}
+
+.ds-panel__subtitle {
+    font-size: 0.75rem;
+    color: var(--ds-text-muted);
+    margin-top: 0.0625rem;
+}
+
+.ds-panel__link {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ds-accent);
+    white-space: nowrap;
+}
+
+.ds-panel__link:hover {
+    text-decoration: underline;
+}
+
+.ds-panel__body {
+    padding: 1rem;
+}
+
+.ds-panel__body--flush {
+    padding: 0;
+    overflow-x: auto;
+}
+
+.ds-panel__body--flush .ds-report thead th {
+    position: static;
+}
+
+.ds-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.25rem;
+    padding: 2rem 1.5rem;
+}
+
+.ds-empty__icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--ds-text-muted);
+    margin-bottom: 0.25rem;
+}
+
+.ds-empty__title {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--ds-text-secondary);
+}
+
+.ds-empty__text {
+    font-size: 0.75rem;
+    color: var(--ds-text-muted);
+    max-width: 28rem;
+}
+
+.ds-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ds-text-secondary);
+    white-space: nowrap;
+}
+
+.ds-status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--ds-text-muted);
+}
+
+.ds-status--info::before { background: var(--ds-info); }
+.ds-status--success::before { background: var(--ds-success); }
+.ds-status--warning::before { background: var(--ds-warning); }
+.ds-status--danger::before { background: var(--ds-danger); }
+.ds-status--danger { color: var(--ds-danger); }
+
+.ds-bars {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1rem;
+    align-items: end;
+    height: 11rem;
+    padding-top: 0.5rem;
+}
+
+.ds-bars__col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    gap: 0.25rem;
+}
+
+.ds-bars__pair {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    border-bottom: 1px solid var(--ds-border);
+}
+
+.ds-bars__bar {
+    width: min(1.25rem, 30%);
+    border-start-start-radius: 3px;
+    border-start-end-radius: 3px;
+}
+
+.ds-bars__bar--in { background: var(--ds-primary); }
+.ds-bars__bar--out { background: #a9b6c4; }
+
+.ds-bars__label {
+    font-size: 0.75rem;
+    color: var(--ds-text-secondary);
+}
+
+.ds-bars__value {
+    font-size: 0.6875rem;
+    color: var(--ds-text-muted);
+}
+
+.ds-bars__value.neg,
+.ds-num.neg {
+    color: var(--ds-danger);
+}
+
+.ds-legend {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--ds-text-secondary);
+}
+
+.ds-legend__in::before,
+.ds-legend__out::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    margin-inline-end: 0.35rem;
+    background: var(--ds-primary);
+}
+
+.ds-legend__out::before {
+    background: #a9b6c4;
+}
+
+.ds-activity li {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 1rem;
+    padding: 0.55rem 1rem;
+    border-bottom: 1px solid #eef1f5;
+    font-size: 0.8125rem;
+}
+
+.ds-activity li:last-child {
+    border-bottom: none;
+}
+
+.ds-activity__what {
+    color: var(--ds-text);
+}
+
+.fi-page.ds-dashboard .fi-page-content {
+    row-gap: 1rem;
 }
 
 /* ---------------------------------------------------------------- print (accounting reports) */

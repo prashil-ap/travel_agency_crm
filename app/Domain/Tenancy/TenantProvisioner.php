@@ -17,6 +17,7 @@ class TenantProvisioner
         private ServiceCategoryProvisioner $categories,
         private \App\Domain\Billing\TaxRateProvisioner $taxRates,
         private \App\Domain\Accounting\ChartProvisioner $chart,
+        private \App\Domain\Expenses\ExpenseCategoryProvisioner $expenseCategories,
     ) {}
 
     public function provision(Tenant $tenant): void
@@ -25,5 +26,6 @@ class TenantProvisioner
         $this->categories->provision($tenant);
         $this->taxRates->provision($tenant);
         $this->chart->provision($tenant);
+        $this->expenseCategories->provision($tenant);
     }
 }
