@@ -43,8 +43,8 @@ class AccountLedgerPage extends Page
     {
         $this->form->fill([
             'account_id' => request()->integer('account') ?: null,
-            'from' => now()->startOfYear()->toDateString(),
-            'to' => now()->toDateString(),
+            'from' => request()->date('from')?->toDateString() ?? now()->startOfYear()->toDateString(),
+            'to' => request()->date('to')?->toDateString() ?? now()->toDateString(),
         ]);
         if ($this->data['account_id']) {
             $this->run();

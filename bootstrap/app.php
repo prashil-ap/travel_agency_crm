@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         __DIR__.'/../app/Domain/Platform/Console',
         __DIR__.'/../app/Domain/Staff/Console',
         __DIR__.'/../app/Domain/Expenses/Console',
+        __DIR__.'/../app/Domain/Notifications/Console',
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
@@ -24,5 +25,4 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
-    })->create();
+        );    })->create();

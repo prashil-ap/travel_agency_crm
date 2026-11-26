@@ -56,4 +56,26 @@ class TrialBalancePage extends Page
             'debit_total' => $tb['debit_total'], 'credit_total' => $tb['credit_total'],
         ];
     }
+
+    protected function getHeaderActions(): array
+    {
+        return \App\Filament\App\Pages\Reports\ReportActions::make(fn () => $this->reportTable());
+    }
+
+    /** Export table for the trial balance currently shown. */
+    public function reportTable(): array
+    {
+        if (! $this->report) {
+            $this->run();
+        }
+        $rows = array_map(fn ($r) => ['cells' => [$r['code'], $r['name'], $r['type'], (float) $r['debit'] ? $r['debit'] : '', (float) $r['credit'] ? $r['credit'] : '']], $this->report['rows']);
+        $rows[] = ['cells' => ['', 'Total', '', $this->report['debit_total'], $this->report['credit_total']], 'style' => 'total'];
+
+        return [
+            'title' => 'Trial balance',
+            'subtitle' => 'As at '.\Illuminate\Support\Carbon::parse($this->data['as_at'] ?? now())->format('d M Y').'. Posted entries only.',
+            'columns' => [['label' => 'Code'], ['label' => 'Account'], ['label' => 'Type'], ['label' => 'Debit', 'numeric' => true], ['label' => 'Credit', 'numeric' => true]],
+            'rows' => $rows,
+        ];
+    }
 }

@@ -90,14 +90,16 @@ abstract class SalesDocumentResource extends Resource
             ->columns(12)->defaultItems(1)
             ->schema([
                 Hidden::make('source'),
-                TextInput::make('description')->required()->maxLength(500)->columnSpan(4),
-                Select::make('service_category_id')->label('Category')->columnSpan(2)
+                // Row 1: what it is. Row 2: the numbers. (Six fields in one row left Quantity and
+                // Discount ~60px wide.) Stacks to one column on small screens.
+                TextInput::make('description')->required()->maxLength(500)->columnSpan(['default' => 12, 'md' => 6]),
+                Select::make('service_category_id')->label('Category')->columnSpan(['default' => 12, 'md' => 3])
                     ->options(fn () => ServiceCategory::available()->pluck('name', 'id')),
-                TextInput::make('quantity')->numeric()->minValue(0.001)->default(1)->required()->columnSpan(1),
-                TextInput::make('unit_price')->label('Unit price')->numeric()->minValue(0)->step('0.001')->required()->columnSpan(2),
-                TextInput::make('discount_amount')->label('Discount')->numeric()->minValue(0)->step('0.001')->default('0')->columnSpan(1)
+                TextInput::make('quantity')->numeric()->minValue(0.001)->default(1)->required()->columnSpan(['default' => 12, 'md' => 3]),
+                TextInput::make('unit_price')->label('Unit price')->numeric()->minValue(0)->step('0.001')->required()->columnSpan(['default' => 12, 'md' => 4]),
+                TextInput::make('discount_amount')->label('Discount')->numeric()->minValue(0)->step('0.001')->default('0')->columnSpan(['default' => 12, 'md' => 4])
                     ->visible(fn () => auth()->user()?->can('invoices.discount')),
-                Select::make('tax_rate_id')->label('Tax')->columnSpan(2)
+                Select::make('tax_rate_id')->label('Tax')->columnSpan(['default' => 12, 'md' => 4])
                     ->options(fn () => TaxRate::where('is_active', true)->get()->mapWithKeys(fn ($t) => [$t->id => $t->label()]))
                     ->default(fn () => TaxRate::where('is_default', true)->where('is_active', true)->value('id')),
             ]);
@@ -137,9 +139,9 @@ abstract class SalesDocumentResource extends Resource
                             ? collect(app(BillableItems::class)->forCustomer((int) $get('customer_id'), $get('currency')))->map(fn ($i) => $i['label'])->all() : []),
                 ]),
             Section::make('Lines')->schema([static::lineRepeater()]),
-            Grid::make(2)->schema([
-                Textarea::make('notes')->rows(2),
-                Textarea::make('terms')->rows(2)->visible($type !== DocumentType::CreditNote),
+            Section::make($type === DocumentType::CreditNote ? 'Notes' : 'Notes & terms')->columns(2)->schema([
+                Textarea::make('notes')->rows(3),
+                Textarea::make('terms')->rows(3)->visible($type !== DocumentType::CreditNote),
             ]),
         ]);
     }

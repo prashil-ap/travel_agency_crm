@@ -172,6 +172,16 @@ class AgencyDashboard
             'months' => $months,
             'supplier_outstanding' => Money::round(Money::sub((string) $p->c, (string) $p->d), 3),
             'has_postings' => JournalLine::exists(),
+            // Phase 17: verification queue, upcoming supplier payments, credit purchases this month.
+            'pending_verification' => \App\Domain\Accounting\Models\PostingRequest::where('status', 'pending')->count(),
+            'upcoming_payments' => \App\Domain\Payables\Models\SupplierBill::with(['supplier', 'allocations'])
+                ->whereIn('status', ['posted', 'partially_paid'])->whereDate('due_date', '<=', now()->addDays(14)->toDateString())
+                ->orderBy('due_date')->limit(6)->get()
+                ->map(fn ($b) => ['id' => $b->id, 'number' => $b->number, 'supplier' => $b->supplier->name, 'due' => $b->due_date,
+                    'overdue' => $b->due_date->lt(now()->startOfDay()), 'amount' => "{$b->currency} {$b->outstanding()}"])->all(),
+            'credit_purchases_month' => Money::round((string) \App\Domain\Billing\Models\SalesDocument::whereIn('type', ['invoice', 'debit_note'])
+                ->whereNotIn('status', ['draft', 'void'])->whereBetween('issue_date', [$monthStart, $today])
+                ->whereHas('customer', fn ($q) => $q->where('credit_enabled', true))->sum('total_base'), 3),
         ];
     }
 

@@ -59,6 +59,7 @@ class PostingGateway
             'idempotency_key' => $idempotencyKey, 'status' => 'pending', 'created_by' => $this->creatorOf($source),
         ])->save();
         $this->audit->log('verification.submitted', $request, null, ['category' => $category, 'amount' => $total, 'narration' => $request->narration]);
+        DB::afterCommit(fn () => app(\App\Domain\Notifications\FinancialAlerts::class)->pendingVerification($request));
 
         return $request;
     }
@@ -76,6 +77,7 @@ class PostingGateway
             'status' => 'pending', 'created_by' => auth()->id(),
         ])->save();
         $this->audit->log('verification.submitted', $request, null, ['category' => $category, 'narration' => $request->narration]);
+        DB::afterCommit(fn () => app(\App\Domain\Notifications\FinancialAlerts::class)->pendingVerification($request));
 
         return $request;
     }

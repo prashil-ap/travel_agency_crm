@@ -30,6 +30,14 @@ class AppServiceProvider extends ServiceProvider
     {
         Model::shouldBeStrict(! $this->app->isProduction());
 
+        // Layout: resource forms are a 2-column grid, so a section card without an explicit span
+        // took half the page and its fields wrapped into slivers. Containers now span the full
+        // width by default; layouts that place cards side by side set columnSpan() explicitly,
+        // which runs after this default and still wins.
+        foreach ([\Filament\Schemas\Components\Section::class, \Filament\Schemas\Components\Fieldset::class, \Filament\Schemas\Components\Tabs::class] as $container) {
+            $container::configureUsing(fn ($component) => $component->columnSpanFull());
+        }
+
         // Tenant isolation is owned by TenantContext + BelongsToTenant. Filament's own resource
         // tenancy would (a) add a second, redundant scope and (b) overwrite tenant_id on ANY model
         // created while a panel tenant is set, even code deliberately running for another tenant.

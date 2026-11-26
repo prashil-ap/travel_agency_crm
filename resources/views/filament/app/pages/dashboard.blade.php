@@ -194,7 +194,26 @@
                 <x-ds.metric label="Income today" :value="$cur.' '.$m($f['today']['income'])" :hint="'Expenses '.$m($f['today']['expense'])" />
                 <x-ds.metric label="Profit this month" :value="$cur.' '.$m($f['month']['profit'])" :hint="'Income '.$m($f['month']['income']).' · Expenses '.$m($f['month']['expense'])" :tone="(float) $f['month']['profit'] < 0 ? 'danger' : null" />
                 <x-ds.metric label="Supplier outstanding" :value="$cur.' '.$m($f['supplier_outstanding'])" />
+                <x-ds.metric label="Credit purchases this month" :value="$cur.' '.$m($f['credit_purchases_month'])" hint="Invoices issued to credit customers" />
+                @can('accounting.verify')
+                    <x-ds.metric label="Pending verification" :value="$f['pending_verification']" :tone="$f['pending_verification'] ? 'warning' : null"
+                        :href="\App\Filament\App\Resources\Verification\VerificationResource::getUrl('index')" hint="Entries waiting for approval" />
+                @endcan
             </div>
+
+            <x-ds.panel title="Upcoming supplier payments" subtitle="Open bills due in the next 14 days (and overdue)" :flush="true">
+                @forelse ($f['upcoming_payments'] as $p)
+                    <a href="{{ \App\Filament\App\Resources\SupplierBills\SupplierBillResource::getUrl('view', ['record' => $p['id']]) }}" class="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-2.5 text-sm hover:bg-gray-50">
+                        <span><span class="font-medium">{{ $p['supplier'] }}</span> <span class="text-gray-500">· {{ $p['number'] }}</span></span>
+                        <span class="flex items-center gap-3">
+                            <x-ds.status :tone="$p['overdue'] ? 'danger' : 'warning'">{{ $p['overdue'] ? 'Overdue' : 'Due' }} {{ $p['due']->format('d M') }}</x-ds.status>
+                            <span class="ds-num font-medium">{{ $p['amount'] }}</span>
+                        </span>
+                    </a>
+                @empty
+                    <x-ds.empty icon="heroicon-o-check-circle" title="Nothing due" text="No supplier bills are due in the next 14 days." />
+                @endforelse
+            </x-ds.panel>
 
             <x-ds.panel title="Income and expenses" subtitle="Last six months, posted entries only">
                 @if (! $f['has_postings'])

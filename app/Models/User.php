@@ -44,6 +44,19 @@ class User extends Authenticatable implements FilamentUser, HasTenants
         ];
     }
 
+    /**
+     * In-app notifications, limited to the current organisation when one is active (a user may
+     * belong to several). Filament's bell, unread count and history all go through this relation.
+     */
+    public function notifications(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        $tenantId = app(\App\Domain\Tenancy\TenantContext::class)->id();
+
+        return $this->morphMany(\Illuminate\Notifications\DatabaseNotification::class, 'notifiable')
+            ->when($tenantId, fn ($query) => $query->where('tenant_id', $tenantId))
+            ->latest();
+    }
+
     public function tenants(): BelongsToMany
     {
         return $this->belongsToMany(Tenant::class)

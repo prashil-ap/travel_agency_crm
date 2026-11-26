@@ -50,6 +50,7 @@ class CreditProfileService
         }
 
         $this->apply($customer, 'customer.credit_hold', ['credit_status' => $status, 'credit_hold_reason' => $reason]);
+        app(\App\Domain\Notifications\FinancialAlerts::class)->accountHold($customer, $status->label(), $reason);
     }
 
     public function release(Customer $customer): void
