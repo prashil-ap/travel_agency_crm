@@ -32,7 +32,7 @@ class ReceivablesPoster
         'insurance' => 'sales.insurance', 'transport' => 'sales.transport', 'service_fee' => 'sales.service_fee',
     ];
 
-    public function __construct(private PostingService $posting, private ModuleAccess $modules) {}
+    public function __construct(private PostingService $posting, private ModuleAccess $modules, private \App\Domain\Accounting\Services\PostingGateway $gateway) {}
 
     public function enabled(): bool
     {
@@ -72,11 +72,14 @@ class ReceivablesPoster
             $lines[] = ['account' => AccountKeys::account('vat_output'), $cr => $tax, 'description' => 'VAT '.$doc->number];
         }
 
-        $entry = $this->posting->post(
+        $entry = $this->gateway->submit(
+            $isCredit ? 'credit_note' : ($doc->type === DocumentType::DebitNote ? 'debit_note' : 'invoice'),
             $isCredit ? VoucherType::CreditNote : ($doc->type === DocumentType::DebitNote ? VoucherType::DebitNote : VoucherType::Sales),
             $doc->issue_date, "{$doc->type->label()} {$doc->number} – {$doc->customer->name}", $lines, $doc, "sales_document:{$doc->id}",
         );
-        $doc->forceFill(['journal_entry_id' => $entry->id, 'financially_posted_at' => now()])->save();
+        if ($entry instanceof \App\Domain\Accounting\Models\JournalEntry) {
+            $doc->forceFill(['journal_entry_id' => $entry->id, 'financially_posted_at' => now()])->save();
+        }
     }
 
     /** Income account for a line billed from a ticket, service booking or one of their events. */
@@ -114,11 +117,13 @@ class ReceivablesPoster
         $amount = Money::round($receipt->amount_base, 3);
         $cash = AccountKeys::account($receipt->method === ReceiptMethod::Cash ? 'cash' : 'bank');
 
-        $entry = $this->posting->post(VoucherType::Receipt, $receipt->receipt_date, "Receipt {$receipt->number} – {$receipt->customer->name}", [
+        $entry = $this->gateway->submit('receipt', VoucherType::Receipt, $receipt->receipt_date, "Receipt {$receipt->number} – {$receipt->customer->name}", [
             ['account' => $cash, 'debit' => $amount, 'description' => $receipt->reference ?? $receipt->number],
             ['account' => AccountKeys::account('receivables'), 'credit' => $amount, 'party' => $receipt->customer, 'description' => $receipt->number],
         ], $receipt, "receipt:{$receipt->id}");
-        $receipt->forceFill(['journal_entry_id' => $entry->id, 'financially_posted_at' => now()])->save();
+        if ($entry instanceof \App\Domain\Accounting\Models\JournalEntry) {
+            $receipt->forceFill(['journal_entry_id' => $entry->id, 'financially_posted_at' => now()])->save();
+        }
     }
 
     /** Reverse the posting of a voided document or receipt (no-op when it was never posted). */
@@ -126,6 +131,8 @@ class ReceivablesPoster
     {
         if ($record->journal_entry_id) {
             $this->posting->reverse($record->journalEntry()->firstOrFail(), now()->toDateString(), "Void {$record->number}: {$reason}");
+        } else {
+            $this->gateway->cancel(($record instanceof Receipt ? 'receipt:' : 'sales_document:').$record->id, "Voided before verification: {$reason}");
         }
     }
 

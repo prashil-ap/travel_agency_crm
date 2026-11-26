@@ -6,6 +6,7 @@ use App\Domain\Accounting\Enums\VoucherType;
 use App\Domain\Accounting\Exceptions\PostingRejected;
 use App\Domain\Accounting\Models\Account;
 use App\Domain\Accounting\Models\JournalEntry;
+use App\Domain\Accounting\Models\PostingRequest;
 use App\Domain\Parties\Models\Customer;
 use App\Domain\Parties\Models\Supplier;
 use App\Domain\Shared\Money\Money;
@@ -21,32 +22,32 @@ use Illuminate\Auth\Access\AuthorizationException;
  */
 class CashBankVoucherService
 {
-    public function __construct(private PostingService $posting) {}
+    public function __construct(private PostingService $posting, private PostingGateway $gateway) {}
 
     /** @param list<array{account_id:int, amount:string, description?:?string, party?:?string}> $splits */
-    public function receipt(int $cashBankAccountId, string $date, string $narration, array $splits): JournalEntry
+    public function receipt(int $cashBankAccountId, string $date, string $narration, array $splits): JournalEntry|PostingRequest
     {
         $this->authorize();
         $cash = $this->cashBank($cashBankAccountId);
         [$lines, $total] = $this->splits($splits, 'credit', $cash);
 
-        return $this->posting->post(VoucherType::Receipt, $date, $narration, [
+        return $this->gateway->submit('cash_receipt', VoucherType::Receipt, $date, $narration, [
             ['account' => $cash, 'debit' => $total, 'description' => $narration], ...$lines,
         ]);
     }
 
-    public function payment(int $cashBankAccountId, string $date, string $narration, array $splits): JournalEntry
+    public function payment(int $cashBankAccountId, string $date, string $narration, array $splits): JournalEntry|PostingRequest
     {
         $this->authorize();
         $cash = $this->cashBank($cashBankAccountId);
         [$lines, $total] = $this->splits($splits, 'debit', $cash);
 
-        return $this->posting->post(VoucherType::Payment, $date, $narration, [
+        return $this->gateway->submit('cash_payment', VoucherType::Payment, $date, $narration, [
             ...$lines, ['account' => $cash, 'credit' => $total, 'description' => $narration],
         ]);
     }
 
-    public function contra(int $fromAccountId, int $toAccountId, string $amount, string $date, string $narration): JournalEntry
+    public function contra(int $fromAccountId, int $toAccountId, string $amount, string $date, string $narration): JournalEntry|PostingRequest
     {
         $this->authorize();
         $from = $this->cashBank($fromAccountId);
@@ -59,7 +60,7 @@ class CashBankVoucherService
             throw new PostingRejected('Amount must be greater than zero.');
         }
 
-        return $this->posting->post(VoucherType::Contra, $date, $narration, [
+        return $this->gateway->submit('contra', VoucherType::Contra, $date, $narration, [
             ['account' => $to, 'debit' => $amount, 'description' => "From {$from->name}"],
             ['account' => $from, 'credit' => $amount, 'description' => "To {$to->name}"],
         ]);

@@ -9,6 +9,7 @@ use App\Domain\Accounting\Exceptions\PostingRejected;
 use App\Domain\Accounting\Models\Account;
 use App\Domain\Accounting\Models\FiscalYear;
 use App\Domain\Accounting\Models\JournalEntry;
+use App\Domain\Accounting\Models\PostingRequest;
 use App\Domain\Parties\Models\Customer;
 use App\Domain\Parties\Models\Supplier;
 use App\Domain\Shared\Money\Money;
@@ -21,14 +22,14 @@ use Illuminate\Support\Facades\DB;
  */
 class JournalVoucherService
 {
-    public function __construct(private PostingService $posting, private LedgerService $ledger, private PeriodService $periods) {}
+    public function __construct(private PostingService $posting, private LedgerService $ledger, private PeriodService $periods, private PostingGateway $gateway) {}
 
     /** @param list<array{account_id:int, debit?:string, credit?:string, description?:?string, party?:?string}> $lines party = "customer:ID" | "supplier:ID" */
-    public function postManual(string $date, string $narration, array $lines): JournalEntry
+    public function postManual(string $date, string $narration, array $lines): JournalEntry|PostingRequest
     {
         $this->authorize('accounting.journal');
 
-        return $this->posting->post(VoucherType::Journal, $date, $narration, $this->mapLines($lines));
+        return $this->gateway->submit('journal', VoucherType::Journal, $date, $narration, $this->mapLines($lines));
     }
 
     public function reverse(JournalEntry $entry, string $date, string $reason): JournalEntry

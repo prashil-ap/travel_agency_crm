@@ -34,7 +34,7 @@ use Illuminate\Support\Facades\DB;
  */
 class TicketPostingService
 {
-    public function __construct(private PostingService $posting, private ModuleAccess $modules, private AuditLogger $audit) {}
+    public function __construct(private PostingService $posting, private ModuleAccess $modules, private AuditLogger $audit, private \App\Domain\Accounting\Services\PostingGateway $gateway) {}
 
     public function enabled(): bool
     {
@@ -137,12 +137,15 @@ class TicketPostingService
             $lines[] = ['account' => $this->costAccount($booking), 'credit' => $event->supplier_refund_base, 'description' => "Supplier refund – ticket {$number}"];
         }
 
-        $entryId = null;
-        if ($lines) {
-            $entry = $this->posting->post(VoucherType::Purchase, $event->created_at ?? now(), "{$label} – ticket {$number} ({$booking->reference})", $lines, $event, "ticket_event:{$event->id}");
-            $entryId = $entry->id;
+        if (! $lines) {
+            $event->forceFill(['financially_posted_at' => now()])->save(); // nothing to post on the supplier side
+
+            return;
         }
-        $event->forceFill(['financially_posted_at' => now(), 'journal_entry_id' => $entryId])->save();
+        $entry = $this->gateway->submit('ticket_charge', VoucherType::Purchase, $event->created_at ?? now(), "{$label} – ticket {$number} ({$booking->reference})", $lines, $event, "ticket_event:{$event->id}");
+        if ($entry instanceof \App\Domain\Accounting\Models\JournalEntry) {
+            $event->forceFill(['financially_posted_at' => now(), 'journal_entry_id' => $entry->id])->save();
+        } // otherwise stamped when the accountant approves it
     }
 
     private function costAccount(Booking $booking)

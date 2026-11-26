@@ -42,6 +42,23 @@ class PostingService
     ) {}
 
     /**
+     * Run every posting rule without writing anything (balanced, valid accounts/parties, open
+     * period). Used when an entry is submitted for verification, so errors surface immediately.
+     *
+     * @return string total debit
+     */
+    public function validate(CarbonInterface|string $date, string $narration, array $lines): string
+    {
+        if (trim($narration) === '') {
+            throw new PostingRejected('A narration is required.');
+        }
+        $prepared = $this->prepareLines($lines);
+        $this->periods->openPeriodFor(Carbon::parse($date)->toDateString());
+
+        return Money::round(Money::add('0', ...array_column($prepared, 'debit')), 3);
+    }
+
+    /**
      * @param  list<array{account: Account|int, debit?: string|int|float, credit?: string|int|float, description?: ?string, party?: ?Model, currency?: ?string, foreign_amount?: string|int|float|null, exchange_rate?: string|null}>  $lines
      */
     public function post(

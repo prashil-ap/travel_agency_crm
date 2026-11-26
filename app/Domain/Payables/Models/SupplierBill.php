@@ -21,7 +21,7 @@ class SupplierBill extends Model
 {
     use BelongsToTenant, ValidatesTenantParents;
 
-    private const MUTABLE_AFTER_POST = ['status', 'voided_at', 'void_reason', 'updated_at'];
+    private const MUTABLE_AFTER_POST = ['status', 'voided_at', 'void_reason', 'journal_entry_id', 'updated_at'];
 
     protected $fillable = ['supplier_id', 'supplier_reference', 'bill_date', 'due_date', 'currency', 'notes'];
 

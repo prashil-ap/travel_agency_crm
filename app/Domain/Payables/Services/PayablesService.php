@@ -40,6 +40,7 @@ class PayablesService
         private ExchangeRateService $fx,
         private DocumentNumberer $numbers,
         private AuditLogger $audit,
+        private \App\Domain\Accounting\Services\PostingGateway $gateway,
     ) {}
 
     // ============================================================ bills
@@ -140,8 +141,10 @@ class PayablesService
                 }
                 $lines[] = ['account' => AccountKeys::account('payables'), 'credit' => $bill->total_base, 'party' => $bill->supplier,
                     'description' => trim($bill->number.' '.$bill->supplier_reference)];
-                $entry = $this->posting->post(VoucherType::Purchase, $bill->bill_date, "Bill {$bill->number} – {$bill->supplier->name}", $lines, $bill, "supplier_bill:{$bill->id}");
-                $bill->forceFill(['journal_entry_id' => $entry->id])->saveQuietly();
+                $entry = $this->gateway->submit('supplier_bill', VoucherType::Purchase, $bill->bill_date, "Bill {$bill->number} – {$bill->supplier->name}", $lines, $bill, "supplier_bill:{$bill->id}");
+                if ($entry instanceof \App\Domain\Accounting\Models\JournalEntry) {
+                    $bill->forceFill(['journal_entry_id' => $entry->id])->save();
+                }
             }
             $this->audit->log('payables.bill_posted', $bill, null, ['number' => $bill->number, 'total' => $bill->total, 'currency' => $bill->currency]);
 
@@ -167,6 +170,8 @@ class PayablesService
             $bill->forceFill(['status' => BillStatus::Void, 'voided_at' => now(), 'void_reason' => mb_substr(trim($reason), 0, 255)])->save();
             if ($bill->journalEntry) {
                 $this->posting->reverse($bill->journalEntry, now()->toDateString(), "Void {$bill->number}: {$reason}");
+            } else {
+                $this->gateway->cancel("supplier_bill:{$bill->id}", "Voided before verification: {$reason}");
             }
             $this->audit->log('payables.bill_voided', $bill, null, ['reason' => $reason]);
 
@@ -224,11 +229,13 @@ class PayablesService
             }
 
             if ($this->accounting()) {
-                $entry = $this->posting->post(VoucherType::Payment, $date, "Supplier payment {$payment->number} – {$supplier->name}", [
+                $entry = $this->gateway->submit('supplier_payment', VoucherType::Payment, $date, "Supplier payment {$payment->number} – {$supplier->name}", [
                     ['account' => AccountKeys::account('payables'), 'debit' => $payment->amount_base, 'party' => $supplier, 'description' => $payment->number],
                     ['account' => $cash, 'credit' => $payment->amount_base, 'description' => $payment->reference ?? $payment->number],
                 ], $payment, "supplier_payment:{$payment->id}");
-                $payment->forceFill(['journal_entry_id' => $entry->id])->save();
+                if ($entry instanceof \App\Domain\Accounting\Models\JournalEntry) {
+                    $payment->forceFill(['journal_entry_id' => $entry->id])->save();
+                }
             }
             $this->audit->log('payables.payment_recorded', $payment, null, ['number' => $payment->number, 'amount' => $amount, 'currency' => $currency]);
 
@@ -271,6 +278,8 @@ class PayablesService
             $payment->forceFill(['status' => 'void', 'voided_at' => now(), 'void_reason' => mb_substr(trim($reason), 0, 255)])->save();
             if ($payment->journalEntry) {
                 $this->posting->reverse($payment->journalEntry, now()->toDateString(), "Void {$payment->number}: {$reason}");
+            } else {
+                $this->gateway->cancel("supplier_payment:{$payment->id}", "Voided before verification: {$reason}");
             }
             foreach (SupplierBill::whereIn('id', $billIds)->get() as $bill) {
                 $this->refreshStatus($bill);

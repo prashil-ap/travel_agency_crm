@@ -18,7 +18,16 @@ class CreateJournalEntry extends CreateRecord
     protected function handleRecordCreation(array $data): Model
     {
         try {
-            return app(JournalVoucherService::class)->postManual($data['entry_date'], $data['narration'], array_values($data['lines'] ?? []));
+            $result = app(JournalVoucherService::class)->postManual($data['entry_date'], $data['narration'], array_values($data['lines'] ?? []));
+            if ($result instanceof \App\Domain\Accounting\Models\PostingRequest) {
+                Notification::make()->success()->title('Sent for verification')
+                    ->body('The voucher posts once another accountant approves it.')->send();
+                $this->redirect(\App\Filament\App\Pages\VerificationQueuePage::getUrl());
+
+                throw new Halt;
+            }
+
+            return $result;
         } catch (PostingRejected|AuthorizationException $e) {
             Notification::make()->danger()->title('Not posted')->body($e->getMessage())->send();
 

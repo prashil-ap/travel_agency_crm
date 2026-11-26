@@ -111,6 +111,11 @@ class CustomerCreditService
             'reason' => $overrideReason, 'problem' => $problem, 'amount_base' => $amountBase,
             'document_id' => $doc?->id, 'credit_limit' => $customer->credit_limit, 'credit_status' => $status->value,
         ]);
+        // Overrides are also queued for an accountant's review (no posting; approve = acknowledged).
+        app(\App\Domain\Accounting\Services\PostingGateway::class)->submitReview(
+            'credit_override', "Credit override for {$customer->name}: {$overrideReason}. {$problem}", $doc ?? $customer, $amountBase,
+            $doc ? "credit_override:{$doc->id}" : null,
+        );
 
         return $overrideReason;
     }
