@@ -38,7 +38,7 @@ class TaxRateResource extends Resource
             TextInput::make('code')->required()->maxLength(20)->alphaDash()
                 ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule) => $rule->where('tenant_id', app(\App\Domain\Tenancy\TenantContext::class)->id())),
             TextInput::make('rate')->label('Rate (%)')->required()->numeric()->minValue(0)->maxValue(100)->step('0.0001')
-                ->helperText('Changing a rate never alters issued documents: each line keeps the rate it used.'),
+                ->helperText(__('Changing a rate never alters issued documents: each line keeps the rate it used.')),
             Toggle::make('is_default')->label('Default for new lines'),
             Toggle::make('is_active')->default(true),
         ]);

@@ -7,21 +7,21 @@
     @if ($report)
         @php $t = $report['totals']; @endphp
         <div class="ds-metrics">
-            <x-ds.metric label="Revenue" :value="$t['revenue']" />
-            <x-ds.metric label="Cost" :value="$t['cost']" />
-            <x-ds.metric label="Profit" :value="$t['profit']" :hint="$t['margin'] !== null ? $t['margin'].'% margin' : null" />
-            <x-ds.metric label="Not yet invoiced" :value="$t['not_invoiced']" />
+            <x-ds.metric :label="__('Revenue')" :value="$t['revenue']" />
+            <x-ds.metric :label="__('Cost')" :value="$t['cost']" />
+            <x-ds.metric :label="__('Profit')" :value="$t['profit']" :hint="$t['margin'] !== null ? $t['margin'].'% margin' : null" />
+            <x-ds.metric :label="__('Not yet invoiced')" :value="$t['not_invoiced']" />
         </div>
 
-        <x-filament::section heading="Bookings" description="Base currency. Revenue = selling prices + customer charges − customer refunds; cost = purchase costs + supplier charges − supplier refunds.">
+        <x-filament::section :heading="__('Bookings')" :description="__('Base currency. Revenue = selling prices + customer charges − customer refunds; cost = purchase costs + supplier charges − supplier refunds.')">
             <div class="overflow-x-auto">
                 <table class="ds-report w-full text-sm">
                     <thead>
                         <tr class="border-b border-gray-200 text-left">
-                            <th class="py-2 pe-3">Booking</th><th class="py-2 pe-3">Date</th><th class="py-2 pe-3">Customer</th>
-                            <th class="py-2 pe-3 text-end">Revenue</th><th class="py-2 pe-3 text-end">Cost</th>
-                            <th class="py-2 pe-3 text-end">Profit</th><th class="py-2 pe-3 text-end">Margin</th>
-                            <th class="py-2 pe-3 text-end">Not invoiced</th><th class="py-2 text-end">Posted</th>
+                            <th class="py-2 pe-3">{{ __('Booking') }}</th><th class="py-2 pe-3">{{ __('Date') }}</th><th class="py-2 pe-3">{{ __('Customer') }}</th>
+                            <th class="py-2 pe-3 text-end">{{ __('Revenue') }}</th><th class="py-2 pe-3 text-end">{{ __('Cost') }}</th>
+                            <th class="py-2 pe-3 text-end">{{ __('Profit') }}</th><th class="py-2 pe-3 text-end">{{ __('Margin') }}</th>
+                            <th class="py-2 pe-3 text-end">{{ __('Not invoiced') }}</th><th class="py-2 text-end">{{ __('Posted') }}</th>
                         </tr>
                     </thead>
                     <tbody>

@@ -40,7 +40,7 @@
 
 @if($receipt->allocations->isNotEmpty())
 <table class="lines">
-    <thead><tr><th>Applied to</th><th>Date</th><th class="num">Amount</th></tr></thead>
+    <thead><tr><th>{{ __('Applied to') }}</th><th>{{ __('Date') }}</th><th class="num">{{ __('Amount') }}</th></tr></thead>
     <tbody>
     @foreach($receipt->allocations as $a)
         <tr><td>{{ $a->document->type->label() }} {{ $a->document->number }}</td><td>{{ $a->allocated_on->format('d M Y') }}</td><td class="num">{{ $m($a->amount) }}</td></tr>

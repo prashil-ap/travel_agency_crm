@@ -51,7 +51,7 @@ class ViewExpense extends ViewRecord
         return [
             Action::make('submit')->label('Submit for verification')->icon('heroicon-o-paper-airplane')
                 ->visible(fn () => $status()->isEditable() && auth()->user()->can('expenses.create'))
-                ->requiresConfirmation()->modalDescription('The expense gets its number and can no longer be edited unless it is rejected.')
+                ->requiresConfirmation()->modalDescription(__('The expense gets its number and can no longer be edited unless it is rejected.'))
                 ->action(function () {
                     ExpenseResource::attempt(fn () => $this->service()->submit($this->record), 'Not submitted');
                     $this->done('Submitted for verification');
@@ -59,7 +59,7 @@ class ViewExpense extends ViewRecord
 
             Action::make('approve')->label('Approve & post')->icon('heroicon-o-check-badge')->color('success')
                 ->visible(fn () => $status() === ExpenseStatus::PendingVerification && $this->canVerify())
-                ->requiresConfirmation()->modalDescription('Posts the expense to the books. This cannot be edited afterwards; it can only be voided by a reversal.')
+                ->requiresConfirmation()->modalDescription(__('Posts the expense to the books. This cannot be edited afterwards; it can only be voided by a reversal.'))
                 ->action(function () {
                     ExpenseResource::attempt(fn () => $this->service()->approve($this->record), 'Not approved');
                     $this->done('Expense approved and posted');
@@ -88,7 +88,7 @@ class ViewExpense extends ViewRecord
 
             Action::make('void')->icon('heroicon-o-no-symbol')->color('danger')
                 ->visible(fn () => $status() === ExpenseStatus::Approved && auth()->user()->can('expenses.approve'))
-                ->requiresConfirmation()->modalDescription('Posts a reversal entry. The original stays in the books for audit.')
+                ->requiresConfirmation()->modalDescription(__('Posts a reversal entry. The original stays in the books for audit.'))
                 ->schema([Textarea::make('reason')->required()->maxLength(255)])
                 ->action(function (array $data) {
                     ExpenseResource::attempt(fn () => $this->service()->void($this->record, $data['reason']), 'Not voided');

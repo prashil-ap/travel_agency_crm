@@ -31,7 +31,7 @@ class EditStaff extends EditRecord
             Action::make('deactivate')->color('danger')->icon('heroicon-o-user-minus')
                 ->visible(fn () => $this->isActiveMember())
                 ->requiresConfirmation()
-                ->modalDescription('The person loses access to this organisation immediately. Their history is kept.')
+                ->modalDescription(__('The person loses access to this organisation immediately. Their history is kept.'))
                 ->action(fn () => $this->attempt('Staff member deactivated', fn (StaffService $s) => $s->deactivate(auth()->user(), $this->record))),
             Action::make('reactivate')->color('success')->icon('heroicon-o-user-plus')
                 ->visible(fn () => ! $this->isActiveMember())
@@ -50,7 +50,7 @@ class EditStaff extends EditRecord
         try {
             app(StaffService::class)->setRoles(auth()->user(), $record, array_map('intval', $data['role_ids']));
         } catch (StaffChangeNotAllowed $e) {
-            Notification::make()->danger()->title('Cannot change roles')->body($e->getMessage())->send();
+            Notification::make()->danger()->title(__('Cannot change roles'))->body(__($e->getMessage()))->send();
 
             throw new Halt;
         }
@@ -69,7 +69,7 @@ class EditStaff extends EditRecord
             app()->call($callback);
             Notification::make()->success()->title($success)->send();
         } catch (StaffChangeNotAllowed|PlanLimitExceeded $e) {
-            Notification::make()->danger()->title('Action not allowed')->body($e->getMessage())->send();
+            Notification::make()->danger()->title(__('Action not allowed'))->body(__($e->getMessage()))->send();
         }
     }
 }

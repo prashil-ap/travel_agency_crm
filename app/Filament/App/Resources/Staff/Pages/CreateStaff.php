@@ -22,7 +22,7 @@ class CreateStaff extends CreateRecord
                 auth()->user(), $data['name'], $data['email'], $data['password'] ?? null, array_map('intval', $data['role_ids']),
             );
         } catch (StaffChangeNotAllowed|PlanLimitExceeded $e) {
-            Notification::make()->danger()->title('Cannot add staff member')->body($e->getMessage())->send();
+            Notification::make()->danger()->title(__('Cannot add staff member'))->body(__($e->getMessage()))->send();
 
             throw new Halt;
         }

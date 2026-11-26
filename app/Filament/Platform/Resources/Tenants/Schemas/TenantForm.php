@@ -18,15 +18,15 @@ class TenantForm
             Section::make('Subscription')->visibleOn('create')->schema([
                 Select::make('plan_id')->label('Trial plan')->required()
                     ->options(fn () => Plan::where('is_active', true)->orderBy('sort_order')->pluck('name', 'id'))
-                    ->helperText('The tenant starts on a free trial of this plan.'),
+                    ->helperText(__('The tenant starts on a free trial of this plan.')),
             ]),
 
             Section::make('Organisation admin')->visibleOn('create')->columns(2)->schema([
                 TextInput::make('owner_name')->required()->maxLength(255),
                 TextInput::make('owner_email')->required()->email()->maxLength(255)
-                    ->helperText('Existing users are linked; new users are created.'),
+                    ->helperText(__('Existing users are linked; new users are created.')),
                 TextInput::make('owner_password')->password()->revealable()->minLength(12)->maxLength(255)
-                    ->helperText('Temporary password for new users. Leave blank to generate a random one (password reset needed).'),
+                    ->helperText(__('Temporary password for new users. Leave blank to generate a random one (password reset needed).')),
             ]),
         ]);
     }
@@ -37,7 +37,7 @@ class TenantForm
         return [
             TextInput::make('name')->required()->maxLength(255),
             TextInput::make('slug')->maxLength(64)->alphaDash()->unique(ignoreRecord: true)
-                ->disabledOn('edit')->helperText('Used in the workspace URL. Generated from the name if blank.'),
+                ->disabledOn('edit')->helperText(__('Used in the workspace URL. Generated from the name if blank.')),
             TextInput::make('legal_name')->maxLength(255),
             Select::make('country_code')->label('Country')->required()->default('OM')->options([
                 'OM' => 'Oman', 'AE' => 'United Arab Emirates', 'SA' => 'Saudi Arabia',

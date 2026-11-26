@@ -69,7 +69,7 @@ abstract class ViewSalesDocument extends ViewRecord
                     .($doc()->type->isReceivable() ? ' '.static::creditLine($doc()) : ''))
                 ->schema(fn () => $doc()->type->isReceivable() && $this->can('credit.override_limit') ? [
                     Textarea::make('credit_override')->label('Credit override reason')->rows(2)->maxLength(255)
-                        ->helperText('Only needed if this invoice exceeds the customer\'s credit limit or the account is on hold. Overrides are audited.'),
+                        ->helperText(__('Only needed if this invoice exceeds the customer\'s credit limit or the account is on hold. Overrides are audited.')),
                 ] : [])
                 ->action(function (array $data) use ($svc, $doc) {
                     BillingPages::attempt(fn () => $svc()->issue($doc(), $data['credit_override'] ?? null));
@@ -87,7 +87,7 @@ abstract class ViewSalesDocument extends ViewRecord
                         ->helperText(fn () => 'Outstanding: '.$doc()->currency.' '.$doc()->outstanding().'. A smaller amount records a partial payment.'),
                     DatePicker::make('receipt_date')->required()->maxDate(now()),
                     Select::make('method')->options(collect(ReceiptMethod::cases())->mapWithKeys(fn ($m) => [$m->value => $m->label()]))->required(),
-                    TextInput::make('reference')->maxLength(60)->helperText('Required for cheques and bank transfers'),
+                    TextInput::make('reference')->maxLength(60)->helperText(__('Required for cheques and bank transfers')),
                     Textarea::make('notes')->rows(2),
                 ])
                 ->action(function (array $data) use ($svc, $doc) {
@@ -118,7 +118,7 @@ abstract class ViewSalesDocument extends ViewRecord
                     ->requiresConfirmation()
                     ->action(function () use ($svc, $doc) {
                         $invoice = BillingPages::attempt(fn () => $svc()->convertQuotation($doc()));
-                        Notification::make()->success()->title('Draft invoice created')->send();
+                        Notification::make()->success()->title(__('Draft invoice created'))->send();
                         $this->redirect(InvoiceResource::getUrl('edit', ['record' => $invoice]));
                     }),
                 Action::make('creditNote')->label('Issue credit note')->icon('heroicon-o-receipt-refund')
@@ -144,7 +144,7 @@ abstract class ViewSalesDocument extends ViewRecord
                 Action::make('void')->icon('heroicon-o-no-symbol')->color('danger')
                     ->visible(fn () => $doc()->status->isFinal() && $type !== DocumentType::Quotation && $this->can('invoices.void'))
                     ->requiresConfirmation()
-                    ->modalDescription('Only possible when no payments or credits are allocated and the document is not posted to accounting.')
+                    ->modalDescription(__('Only possible when no payments or credits are allocated and the document is not posted to accounting.'))
                     ->schema([Textarea::make('reason')->required()->maxLength(255)])
                     ->action(function (array $data) use ($svc, $doc) {
                         BillingPages::attempt(fn () => $svc()->void($doc(), $data['reason']));
@@ -155,7 +155,7 @@ abstract class ViewSalesDocument extends ViewRecord
                     ->requiresConfirmation()
                     ->action(function () use ($svc, $doc) {
                         BillingPages::attempt(fn () => $svc()->deleteDraft($doc()));
-                        Notification::make()->success()->title('Draft deleted')->send();
+                        Notification::make()->success()->title(__('Draft deleted'))->send();
                         $this->redirect(static::getResource()::getUrl('index'));
                     }),
             ])->label('More')->button()->color('gray'),

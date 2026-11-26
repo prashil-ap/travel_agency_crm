@@ -26,7 +26,7 @@ final class ServicePages
         try {
             return $callback();
         } catch (ServiceRuleViolation|MissingExchangeRate|AuthorizationException $e) {
-            Notification::make()->danger()->title($failTitle)->body($e->getMessage())->send();
+            Notification::make()->danger()->title($failTitle)->body(__($e->getMessage()))->send();
 
             throw new Halt;
         }

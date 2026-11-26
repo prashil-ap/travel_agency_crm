@@ -63,12 +63,12 @@
     <thead>
     <tr>
         <th style="width: 5%">#</th>
-        <th>Description</th>
-        <th class="num">Qty</th>
-        <th class="num">Unit price</th>
-        @if($hasDiscount)<th class="num">Discount</th>@endif
-        @if($hasTax)<th class="num">Tax</th>@endif
-        <th class="num">Amount</th>
+        <th>{{ __('Description') }}</th>
+        <th class="num">{{ __('Qty') }}</th>
+        <th class="num">{{ __('Unit price') }}</th>
+        @if($hasDiscount)<th class="num">{{ __('Discount') }}</th>@endif
+        @if($hasTax)<th class="num">{{ __('Tax') }}</th>@endif
+        <th class="num">{{ __('Amount') }}</th>
     </tr>
     </thead>
     <tbody>

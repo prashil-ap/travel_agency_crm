@@ -33,7 +33,7 @@ class PlatformStatsOverview extends StatsOverviewWidget
                 ->description("{$subs['expired']} expired · {$subs['suspended']} suspended · {$subs['cancelled']} cancelled")
                 ->color('danger'),
             Stat::make('MRR', $mrr ? collect($mrr)->map(fn ($v, $c) => "$c $v")->implode(' · ') : 'OMR 0.000')
-                ->description('Active + grace, annual plans ÷ 12'),
+                ->description(__('Active + grace, annual plans ÷ 12')),
             Stat::make('Expiring in 14 days', $m->expiringWithin(14))->color('warning'),
             Stat::make('Queue health', ($health['failed_jobs'] ?? 0).' failed')
                 ->description(($health['pending_jobs'] ?? 0).' pending jobs')

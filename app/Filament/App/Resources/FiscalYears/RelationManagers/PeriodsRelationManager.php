@@ -30,7 +30,7 @@ class PeriodsRelationManager extends RelationManager
             $fn();
             Notification::make()->success()->title($ok)->send();
         } catch (PostingRejected|AuthorizationException $e) {
-            Notification::make()->danger()->title('Not changed')->body($e->getMessage())->send();
+            Notification::make()->danger()->title(__('Not changed'))->body(__($e->getMessage()))->send();
         }
     }
 
@@ -52,7 +52,7 @@ class PeriodsRelationManager extends RelationManager
             ->recordActions([
                 Action::make('lock')->icon('heroicon-o-lock-closed')->color('warning')
                     ->visible(fn (AccountingPeriod $record) => $can() && $record->status === 'open')
-                    ->requiresConfirmation()->modalDescription('No entries can be posted to this period while it is locked.')
+                    ->requiresConfirmation()->modalDescription(__('No entries can be posted to this period while it is locked.'))
                     ->action(fn (AccountingPeriod $record) => $this->run(fn () => app(PeriodService::class)->lock($record), 'Period locked')),
                 Action::make('unlock')->label('Reopen')->icon('heroicon-o-lock-open')
                     ->visible(fn (AccountingPeriod $record) => $can() && $record->status === 'locked')

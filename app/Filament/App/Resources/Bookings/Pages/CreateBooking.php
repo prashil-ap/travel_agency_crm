@@ -19,7 +19,7 @@ class CreateBooking extends CreateRecord
         try {
             return app(BookingService::class)->create($data);
         } catch (BookingRuleViolation $e) {
-            Notification::make()->danger()->title('Cannot create booking')->body($e->getMessage())->send();
+            Notification::make()->danger()->title(__('Cannot create booking'))->body(__($e->getMessage()))->send();
 
             throw new Halt;
         }

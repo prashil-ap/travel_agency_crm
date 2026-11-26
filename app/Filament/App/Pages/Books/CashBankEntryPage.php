@@ -71,10 +71,10 @@ class CashBankEntryPage extends Page
         try {
             $e = $fn();
             $e instanceof \App\Domain\Accounting\Models\PostingRequest
-                ? Notification::make()->success()->title('Sent for verification')->body('An accountant other than you must approve it before it reaches the books.')->send()
+                ? Notification::make()->success()->title(__('Sent for verification'))->body(__('An accountant other than you must approve it before it reaches the books.'))->send()
                 : Notification::make()->success()->title("Posted {$e->number}")->send();
         } catch (PostingRejected|AuthorizationException $e) {
-            Notification::make()->danger()->title('Not posted')->body($e->getMessage())->send();
+            Notification::make()->danger()->title(__('Not posted'))->body(__($e->getMessage()))->send();
         }
     }
 

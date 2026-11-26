@@ -4,13 +4,15 @@ namespace App\Domain\Accounting\Enums;
 
 enum AccountType: string
 {
+    use \App\Support\TranslatedLabel;
+
     case Asset = 'asset';
     case Liability = 'liability';
     case Equity = 'equity';
     case Income = 'income';
     case Expense = 'expense';
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return ucfirst($this->value);
     }

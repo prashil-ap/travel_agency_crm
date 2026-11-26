@@ -24,7 +24,7 @@ class TenantsTable
                     ->color(fn (TenantStatus $state) => match ($state) {
                         TenantStatus::Active => 'success', TenantStatus::Suspended => 'danger', TenantStatus::Inactive => 'gray',
                     }),
-                TextColumn::make('currentSubscription.plan.name')->label('Plan')->placeholder('None'),
+                TextColumn::make('currentSubscription.plan.name')->label('Plan')->placeholder(__('None')),
                 TextColumn::make('currentSubscription.status')->label('Subscription')->badge()
                     ->formatStateUsing(fn (?SubscriptionStatus $state) => $state?->label())
                     ->color(fn (?SubscriptionStatus $state) => $state?->color() ?? 'gray'),

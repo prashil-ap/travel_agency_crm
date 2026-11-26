@@ -38,16 +38,16 @@ class ViewVerification extends ViewRecord
                     : 'Posts this entry to the ledger exactly as shown. Posted entries are never edited; corrections need a reversal or adjustment.')
                 ->action(function () {
                     VerificationResource::attempt(fn () => app(PostingGateway::class)->approve($this->record), 'Not approved');
-                    Notification::make()->success()->title('Approved')->send();
+                    Notification::make()->success()->title(__('Approved'))->send();
                     $this->record = $this->record->fresh();
                 }),
 
             Action::make('reject')->icon('heroicon-o-x-circle')->color('danger')->visible(fn () => $this->canAct())
-                ->modalDescription('Nothing is posted. The creator sees your reason and corrects it (for issued documents: void and re-issue).')
+                ->modalDescription(__('Nothing is posted. The creator sees your reason and corrects it (for issued documents: void and re-issue).'))
                 ->schema([Textarea::make('reason')->required()->maxLength(255)])
                 ->action(function (array $data) {
                     VerificationResource::attempt(fn () => app(PostingGateway::class)->reject($this->record, $data['reason']), 'Not rejected');
-                    Notification::make()->success()->title('Rejected')->send();
+                    Notification::make()->success()->title(__('Rejected'))->send();
                     $this->record = $this->record->fresh();
                 }),
         ];

@@ -93,7 +93,7 @@ class SupplierResource extends Resource
                 TextInput::make('credit_limit')->label('Credit limit from supplier')->numeric()->minValue(0)->step('0.001')->default('0.000')
                     ->visible(fn (Get $get) => (bool) $get('credit_enabled')),
             ]),
-            Section::make('Bank details')->description('Stored encrypted.')->collapsed()->schema([
+            Section::make('Bank details')->description(__('Stored encrypted.'))->collapsed()->schema([
                 Textarea::make('bank_details')->hiddenLabel()->rows(3)->maxLength(2000),
             ]),
             Textarea::make('notes')->columnSpanFull()->rows(3),

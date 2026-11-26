@@ -7,8 +7,8 @@
             <table class="w-full text-sm">
                 <thead>
                     <tr class="border-b border-gray-200 text-left dark:border-white/10">
-                        <th class="py-2 pe-3">Date</th><th class="py-2 pe-3">Voucher</th><th class="py-2 pe-3">Type</th>
-                        <th class="py-2 pe-3">Account / narration</th><th class="py-2 pe-3 text-end">Debit</th><th class="py-2 pe-3 text-end">Credit</th><th class="py-2">Posted by</th>
+                        <th class="py-2 pe-3">{{ __('Date') }}</th><th class="py-2 pe-3">{{ __('Voucher') }}</th><th class="py-2 pe-3">{{ __('Type') }}</th>
+                        <th class="py-2 pe-3">{{ __('Account / narration') }}</th><th class="py-2 pe-3 text-end">{{ __('Debit') }}</th><th class="py-2 pe-3 text-end">{{ __('Credit') }}</th><th class="py-2">{{ __('Posted by') }}</th>
                     </tr>
                 </thead>
                 <tbody>

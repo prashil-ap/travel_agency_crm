@@ -66,7 +66,7 @@ class ModuleSettings extends Page
                 ->body($on ? null : 'Existing records are kept and will be available again if you re-enable it.')
                 ->send();
         } catch (ModuleChangeNotAllowed $e) {
-            Notification::make()->danger()->title('Cannot change module')->body($e->getMessage())->send();
+            Notification::make()->danger()->title(__('Cannot change module'))->body(__($e->getMessage()))->send();
         }
     }
 }

@@ -7,8 +7,8 @@
             <x-filament::section :heading="$s['account']" :description="'Balance shown on the normal side ('.$s['normal'].')'" collapsible>
                 <table class="w-full text-sm">
                     <thead><tr class="border-b border-gray-200 text-left dark:border-white/10">
-                        <th class="py-2 pe-3">Date</th><th class="py-2 pe-3">Voucher</th><th class="py-2 pe-3">Narration</th>
-                        <th class="py-2 pe-3 text-end">Debit</th><th class="py-2 pe-3 text-end">Credit</th><th class="py-2 text-end">Balance</th>
+                        <th class="py-2 pe-3">{{ __('Date') }}</th><th class="py-2 pe-3">{{ __('Voucher') }}</th><th class="py-2 pe-3">{{ __('Narration') }}</th>
+                        <th class="py-2 pe-3 text-end">{{ __('Debit') }}</th><th class="py-2 pe-3 text-end">{{ __('Credit') }}</th><th class="py-2 text-end">{{ __('Balance') }}</th>
                     </tr></thead>
                     <tbody>
                         <tr class="font-medium"><td colspan="5" class="py-1.5">Opening balance</td><td class="py-1.5 text-end">{{ $s['opening'] }}</td></tr>

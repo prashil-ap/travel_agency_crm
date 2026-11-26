@@ -116,7 +116,7 @@ class JournalEntryResource extends Resource
                 DatePicker::make('entry_date')->label('Date')->required()->default(now()),
                 TextInput::make('narration')->required()->maxLength(500)->columnSpan(2),
             ]),
-            Section::make('Lines')->description('Debits must equal credits. Tag receivable/payable lines with the customer or supplier.')->schema([
+            Section::make('Lines')->description(__('Debits must equal credits. Tag receivable/payable lines with the customer or supplier.'))->schema([
                 Repeater::make('lines')->hiddenLabel()->minItems(2)->defaultItems(2)->columns(12)->reorderable()
                     ->schema([
                         Select::make('account_id')->label('Account')->required()->searchable()->options(fn () => static::accountOptions())->columnSpan(4),
@@ -141,7 +141,7 @@ class JournalEntryResource extends Resource
                 TextEntry::make('period.name')->label('Period'),
                 TextEntry::make('narration')->columnSpan(2),
                 TextEntry::make('total')->label('Total'),
-                TextEntry::make('poster.name')->label('Posted by')->placeholder('System'),
+                TextEntry::make('poster.name')->label('Posted by')->placeholder(__('System')),
                 TextEntry::make('source_label')->label('Source')->placeholder('-')
                     ->state(fn (JournalEntry $record) => $record->source_type ? class_basename($record->source_type).' #'.$record->source_id : null),
                 TextEntry::make('reversalOf.number')->label('Reverses')->placeholder('-'),
@@ -171,7 +171,7 @@ class JournalEntryResource extends Resource
                 TextColumn::make('narration')->searchable()->limit(50),
                 TextColumn::make('total')->alignEnd(),
                 TextColumn::make('reversed_by_id')->label('')->formatStateUsing(fn ($state) => $state ? 'Reversed' : null)->badge()->color('danger'),
-                TextColumn::make('poster.name')->label('Posted by')->placeholder('System')->toggleable(),
+                TextColumn::make('poster.name')->label('Posted by')->placeholder(__('System'))->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('voucher_type')->label('Type')->options(collect(VoucherType::cases())->mapWithKeys(fn ($t) => [$t->value => $t->label()])),

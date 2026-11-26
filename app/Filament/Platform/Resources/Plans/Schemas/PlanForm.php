@@ -20,7 +20,7 @@ class PlanForm
             Section::make('Plan')->columns(2)->schema([
                 TextInput::make('code')->required()->maxLength(40)->alphaDash()
                     ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule) => $rule)
-                    ->disabledOn('edit')->helperText('Permanent identifier, cannot be changed.'),
+                    ->disabledOn('edit')->helperText(__('Permanent identifier, cannot be changed.')),
                 TextInput::make('name')->required()->maxLength(255),
                 Textarea::make('description')->columnSpanFull(),
             ]),
@@ -31,12 +31,12 @@ class PlanForm
                 TextInput::make('trial_days')->required()->integer()->minValue(0)->maxValue(365)->default(14),
                 TextInput::make('grace_days')->required()->integer()->minValue(0)->maxValue(90)->default(7),
             ]),
-            Section::make('Limits')->description('Leave blank for unlimited.')->columns(3)->schema([
+            Section::make('Limits')->description(__('Leave blank for unlimited.'))->columns(3)->schema([
                 TextInput::make('max_users')->integer()->minValue(1),
                 TextInput::make('max_branches')->integer()->minValue(1),
                 TextInput::make('max_storage_mb')->label('Max storage (MB)')->integer()->minValue(1),
                 Toggle::make('allows_custom_roles'),
-                KeyValue::make('extra_limits')->columnSpanFull()->helperText('Other plan-specific limits.'),
+                KeyValue::make('extra_limits')->columnSpanFull()->helperText(__('Other plan-specific limits.')),
             ]),
             Section::make('Modules')
                 ->description('Core modules ('.implode(', ', array_map(fn (Module $m) => $m->label(), Module::core())).') are always included. Required dependencies are added automatically on save.')

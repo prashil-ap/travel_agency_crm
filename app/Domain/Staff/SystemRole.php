@@ -8,6 +8,8 @@ namespace App\Domain\Staff;
  */
 enum SystemRole: string
 {
+    use \App\Support\TranslatedLabel;
+
     case OrganisationAdmin = 'organisation_admin';
     case Manager = 'manager';
     case BookingStaff = 'booking_staff';
@@ -15,7 +17,7 @@ enum SystemRole: string
     case Cashier = 'cashier';
     case Auditor = 'auditor';
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return match ($this) {
             self::OrganisationAdmin => 'Organisation Admin',

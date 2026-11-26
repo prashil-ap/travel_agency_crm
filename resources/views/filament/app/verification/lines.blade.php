@@ -2,8 +2,8 @@
 <table class="ds-report w-full text-sm">
     <thead>
         <tr class="border-b border-gray-200 text-left">
-            <th class="py-2 pe-3">Account</th><th class="py-2 pe-3">Description</th><th class="py-2 pe-3">Party</th>
-            <th class="py-2 pe-3 text-end">Debit</th><th class="py-2 text-end">Credit</th>
+            <th class="py-2 pe-3">{{ __('Account') }}</th><th class="py-2 pe-3">{{ __('Description') }}</th><th class="py-2 pe-3">{{ __('Party') }}</th>
+            <th class="py-2 pe-3 text-end">{{ __('Debit') }}</th><th class="py-2 text-end">{{ __('Credit') }}</th>
         </tr>
     </thead>
     <tbody>

@@ -29,7 +29,7 @@ class TravellersRelationManager extends RelationManager
         return $schema->components([
             Section::make('Traveller')->columns(3)->schema([
                 Select::make('title')->options(['Mr' => 'Mr', 'Mrs' => 'Mrs', 'Ms' => 'Ms', 'Miss' => 'Miss', 'Mstr' => 'Mstr', 'Dr' => 'Dr']),
-                TextInput::make('first_name')->required()->maxLength(100)->helperText('As printed in the passport'),
+                TextInput::make('first_name')->required()->maxLength(100)->helperText(__('As printed in the passport')),
                 TextInput::make('last_name')->required()->maxLength(100),
                 DatePicker::make('date_of_birth')->maxDate(now()),
                 Select::make('gender')->options(['male' => 'Male', 'female' => 'Female']),
@@ -38,7 +38,7 @@ class TravellersRelationManager extends RelationManager
                 TextInput::make('email')->email()->maxLength(255),
                 Toggle::make('is_authorised')->label('Authorised to travel on this account')->default(true),
             ]),
-            Section::make('Passport')->columns(3)->description('Stored encrypted.')->schema([
+            Section::make('Passport')->columns(3)->description(__('Stored encrypted.'))->schema([
                 TextInput::make('passport_number')->maxLength(20)->regex('/^[A-Za-z0-9]+$/')
                     ->dehydrateStateUsing(fn (?string $state) => $state ? strtoupper($state) : null),
                 Select::make('passport_country')->label('Issuing country')->options(Countries::options())->searchable(),

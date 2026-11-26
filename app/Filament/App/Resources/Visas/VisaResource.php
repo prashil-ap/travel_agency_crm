@@ -48,7 +48,7 @@ class VisaResource extends ServiceBookingResource
             Select::make('applicant_nationality')->label('Nationality')->options(Countries::options())->searchable(),
             TextInput::make('passport_number')->maxLength(20)->alphaNum(),
             Select::make('destination_country')->label('Visa for')->options(Countries::options())->searchable()->required(),
-            TextInput::make('visa_type')->required()->maxLength(60)->placeholder('Tourist 30 days, Business, Umrah...'),
+            TextInput::make('visa_type')->required()->maxLength(60)->placeholder(__('Tourist 30 days, Business, Umrah...')),
             Select::make('entry_type')->options(['single' => 'Single entry', 'multiple' => 'Multiple entry'])->default('single')->required(),
             TextInput::make('duration_days')->label('Duration (days)')->integer()->minValue(1),
             DatePicker::make('application_date')->required()->default(now()),
@@ -73,7 +73,7 @@ class VisaResource extends ServiceBookingResource
                 ->formatStateUsing(fn ($state, $record) => ($record->visaApplication->valid_from?->format('d M Y') ?? '?').' – '.$state?->format('d M Y')),
             RepeatableEntry::make('visaApplication.required_documents')->label('Required documents')->columnSpanFull()->columns(2)
                 ->schema([TextEntry::make('name')->hiddenLabel(), IconEntry::make('received')->hiddenLabel()->boolean()])
-                ->placeholder('None listed'),
+                ->placeholder(__('None listed')),
         ];
     }
 

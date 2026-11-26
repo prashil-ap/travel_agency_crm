@@ -97,7 +97,7 @@ class TicketsRelationManager extends RelationManager
                     Action::make('reissue')->icon('heroicon-o-arrow-path')
                         ->visible(fn (Ticket $record) => $can('bookings.reissue') && $issued($record))
                         ->modalWidth('7xl')
-                        ->modalDescription('Records a new ticket number. The fare carries over; enter the fare difference and fees as charges.')
+                        ->modalDescription(__('Records a new ticket number. The fare carries over; enter the fare difference and fees as charges.'))
                         ->fillForm(fn (Ticket $record) => ['segments' => TicketForm::segmentState($record), 'travel_class' => $record->travel_class->value, 'baggage_allowance' => $record->baggage_allowance])
                         ->schema([
                             Section::make('New ticket')->columns(3)->schema([
@@ -116,7 +116,7 @@ class TicketsRelationManager extends RelationManager
                     Action::make('cancel')->icon('heroicon-o-x-circle')->color('warning')
                         ->visible(fn (Ticket $record) => $can('bookings.cancel') && $issued($record))
                         ->schema(TicketForm::charges())
-                        ->modalDescription('Cancels the ticket. Record any supplier penalty and the fee charged to the customer. Refunds are recorded separately.')
+                        ->modalDescription(__('Cancels the ticket. Record any supplier penalty and the fee charged to the customer. Refunds are recorded separately.'))
                         ->action(fn (Ticket $record, array $data) => $this->run('Ticket cancelled', fn (TicketService $s) => $s->cancel(
                             $record, $data['reason'], $data['supplier_charge'] ?? '0', $data['customer_charge'] ?? '0',
                         ))),
@@ -131,7 +131,7 @@ class TicketsRelationManager extends RelationManager
                     Action::make('void')->icon('heroicon-o-no-symbol')->color('danger')
                         ->visible(fn (Ticket $record) => $can('bookings.cancel') && $issued($record) && ! $record->isPosted())
                         ->requiresConfirmation()
-                        ->modalDescription('Use only for tickets voided with the airline/supplier (same day). The ticket will not count in sales or costs.')
+                        ->modalDescription(__('Use only for tickets voided with the airline/supplier (same day). The ticket will not count in sales or costs.'))
                         ->schema([Textarea::make('reason')->required()->maxLength(255)])
                         ->action(fn (Ticket $record, array $data) => $this->run('Ticket voided', fn (TicketService $s) => $s->void($record, $data['reason']))),
                 ]),
@@ -144,7 +144,7 @@ class TicketsRelationManager extends RelationManager
             app()->call($callback);
             Notification::make()->success()->title($success)->send();
         } catch (BookingRuleViolation|MissingExchangeRate|AuthorizationException|\App\Domain\Accounting\Exceptions\PostingRejected $e) {
-            Notification::make()->danger()->title('Not saved')->body($e->getMessage())->send();
+            Notification::make()->danger()->title(__('Not saved'))->body(__($e->getMessage()))->send();
 
             throw new Halt;
         }

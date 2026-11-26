@@ -4,6 +4,8 @@ namespace App\Domain\Parties\Enums;
 
 enum SupplierType: string
 {
+    use \App\Support\TranslatedLabel;
+
     case Airline = 'airline';
     case Consolidator = 'consolidator';
     case Hotel = 'hotel';
@@ -13,7 +15,7 @@ enum SupplierType: string
     case Transport = 'transport';
     case Other = 'other';
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return match ($this) {
             self::Airline => 'Airline',

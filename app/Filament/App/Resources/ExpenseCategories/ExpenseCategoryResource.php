@@ -64,7 +64,7 @@ class ExpenseCategoryResource extends Resource
                     ->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => "{$a->code} · {$a->name}"]))
                 ->required(fn (Get $get) => ! $get('is_group'))
                 ->hidden(fn (Get $get) => (bool) $get('is_group'))
-                ->helperText('Approved expenses in this category are debited to this account.'),
+                ->helperText(__('Approved expenses in this category are debited to this account.')),
             TextInput::make('sort_order')->integer()->default(0),
             Toggle::make('is_active')->default(true),
         ]);

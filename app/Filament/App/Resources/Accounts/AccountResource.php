@@ -72,10 +72,10 @@ class AccountResource extends Resource
             Select::make('parent_id')->label('Group')
                 ->options(fn (Get $get) => Account::where('is_group', true)->when($get('type'), fn ($q, $t) => $q->where('type', $t))
                     ->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => $a->label()])),
-            Select::make('subtype')->options(self::SUBTYPES)->placeholder('None')
-                ->helperText('Used by the Cash/Bank books and sub-ledgers.'),
-            Select::make('currency')->options(fn () => Currency::options())->searchable()->placeholder('Base currency')
-                ->helperText('Only for bank/cash accounts held in a foreign currency.'),
+            Select::make('subtype')->options(self::SUBTYPES)->placeholder(__('None'))
+                ->helperText(__('Used by the Cash/Bank books and sub-ledgers.')),
+            Select::make('currency')->options(fn () => Currency::options())->searchable()->placeholder(__('Base currency'))
+                ->helperText(__('Only for bank/cash accounts held in a foreign currency.')),
             Toggle::make('is_group')->label('Group (heading only, not postable)')->disabled($locked),
             Toggle::make('is_active')->default(true),
             TextInput::make('description')->maxLength(255)->columnSpanFull(),

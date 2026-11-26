@@ -97,9 +97,9 @@ class StaffResource extends Resource
             Section::make('Staff member')->columns(2)->visibleOn('create')->schema([
                 TextInput::make('name')->required()->maxLength(255),
                 TextInput::make('email')->required()->email()->maxLength(255)
-                    ->helperText('If this person already has an account, it is linked to your organisation.'),
+                    ->helperText(__('If this person already has an account, it is linked to your organisation.')),
                 TextInput::make('password')->label('Temporary password')->password()->revealable()->minLength(12)->maxLength(255)
-                    ->helperText('For new accounts only. Leave blank to generate one (password reset needed).'),
+                    ->helperText(__('For new accounts only. Leave blank to generate one (password reset needed).')),
             ]),
             Section::make('Roles')->schema([
                 CheckboxList::make('role_ids')->label('')->options(fn () => static::roleOptions())

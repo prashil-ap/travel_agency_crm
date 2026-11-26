@@ -72,7 +72,7 @@ class VerificationResource extends Resource
         try {
             return $callback();
         } catch (PostingRejected|SelfApprovalNotAllowed|AuthorizationException $e) {
-            Notification::make()->danger()->title($failTitle)->body($e->getMessage())->send();
+            Notification::make()->danger()->title($failTitle)->body(__($e->getMessage()))->send();
 
             throw new Halt;
         }
@@ -105,11 +105,11 @@ class VerificationResource extends Resource
                 TextEntry::make('status')->badge()->formatStateUsing(fn ($state) => ucfirst($state))->color(fn ($state) => static::statusColor($state)),
                 TextEntry::make('entry_date')->date()->placeholder('-'),
                 TextEntry::make('narration')->columnSpanFull(),
-                TextEntry::make('creator.name')->label('Created by')->placeholder('System'),
+                TextEntry::make('creator.name')->label('Created by')->placeholder(__('System')),
                 TextEntry::make('created_at')->label('Submitted')->dateTime(),
                 TextEntry::make('verifier.name')->label('Verified by')->placeholder('-'),
                 TextEntry::make('verified_at')->dateTime()->placeholder('-'),
-                TextEntry::make('journalEntry.number')->label('Journal entry')->placeholder('Not posted'),
+                TextEntry::make('journalEntry.number')->label('Journal entry')->placeholder(__('Not posted')),
                 TextEntry::make('source_link')->label('Source document')->placeholder('-')
                     ->state(fn (PostingRequest $record) => $record->source_type ? class_basename(\Illuminate\Database\Eloquent\Relations\Relation::getMorphedModel($record->source_type) ?? $record->source_type).' #'.$record->source_id : null),
                 TextEntry::make('rejection_reason')->color('danger')->columnSpanFull()->visible(fn (PostingRequest $record) => $record->status === 'rejected'),
@@ -136,7 +136,7 @@ class VerificationResource extends Resource
                 TextColumn::make('category')->formatStateUsing(fn ($state, PostingRequest $record) => $record->categoryLabel())->badge()->color('gray'),
                 TextColumn::make('narration')->limit(55)->searchable()->wrap(),
                 TextColumn::make('amount_base')->label('Amount')->alignEnd(),
-                TextColumn::make('creator.name')->label('Created by')->placeholder('System'),
+                TextColumn::make('creator.name')->label('Created by')->placeholder(__('System')),
                 TextColumn::make('verifier.name')->label('Verified by')->placeholder('-')->toggleable(),
                 TextColumn::make('status')->badge()->formatStateUsing(fn ($state) => ucfirst($state))->color(fn ($state) => static::statusColor($state)),
             ])

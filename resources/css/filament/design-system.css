@@ -430,6 +430,23 @@ body.fi-body {
     padding-block: 0.125rem !important;
 }
 
+/* Count badges on icon buttons (notification bell, etc.): the default pale badge was unreadable
+   on the white top bar. Solid red pill, white text, white ring to lift it off the icon. */
+.fi-icon-btn-badge-ctn .fi-badge {
+    background-color: var(--ds-danger) !important;
+    color: #ffffff !important;
+    --tw-ring-color: transparent !important;
+    box-shadow: 0 0 0 2px var(--ds-surface) !important;
+    border-radius: 9999px !important;
+    font-weight: 700 !important;
+    font-size: 0.625rem !important;
+    line-height: 1 !important;
+    min-width: 1.125rem;
+    height: 1.125rem;
+    padding: 0 0.3125rem !important;
+    justify-content: center;
+}
+
 /* ---------------------------------------------------------------- tabs */
 .fi-tabs {
     border: 1px solid var(--ds-border) !important;

@@ -22,7 +22,7 @@ class CreateRole extends CreateRecord
         try {
             return app(StaffService::class)->createRole(auth()->user(), $data['name'], $data['description'] ?? null, $this->collectPermissions($data));
         } catch (StaffChangeNotAllowed $e) {
-            Notification::make()->danger()->title('Cannot create role')->body($e->getMessage())->send();
+            Notification::make()->danger()->title(__('Cannot create role'))->body(__($e->getMessage()))->send();
 
             throw new Halt;
         }

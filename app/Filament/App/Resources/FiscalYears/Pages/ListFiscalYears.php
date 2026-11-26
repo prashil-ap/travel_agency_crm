@@ -20,13 +20,13 @@ class ListFiscalYears extends ListRecords
         return [
             Action::make('newYear')->label('New fiscal year')->icon('heroicon-o-plus')
                 ->visible(fn () => auth()->user()->can('accounting.periods'))
-                ->schema([DatePicker::make('start')->label('First day')->required()->helperText('Twelve monthly periods are created from this month.')])
+                ->schema([DatePicker::make('start')->label('First day')->required()->helperText(__('Twelve monthly periods are created from this month.'))])
                 ->action(function (array $data) {
                     try {
                         $year = app(PeriodService::class)->createYear(Carbon::parse($data['start']));
                         Notification::make()->success()->title("{$year->name} created")->send();
                     } catch (PostingRejected $e) {
-                        Notification::make()->danger()->title('Not created')->body($e->getMessage())->send();
+                        Notification::make()->danger()->title(__('Not created'))->body(__($e->getMessage()))->send();
                     }
                 }),
         ];

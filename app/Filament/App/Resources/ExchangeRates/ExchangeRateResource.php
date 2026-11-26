@@ -41,7 +41,7 @@ class ExchangeRateResource extends Resource
             DatePicker::make('effective_date')->required()->default(now())->maxDate(now()->addYear()),
             TextInput::make('rate')->required()->numeric()->minValue(0.00000001)->step('0.00000001')
                 ->prefix('1 unit =')->suffix(fn () => $base())
-                ->helperText('Used for transactions dated on or after the effective date until a newer rate is entered.'),
+                ->helperText(__('Used for transactions dated on or after the effective date until a newer rate is entered.')),
             Textarea::make('notes')->rows(2)->maxLength(500),
         ]);
     }

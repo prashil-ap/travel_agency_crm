@@ -4,11 +4,13 @@ namespace App\Domain\Parties\Enums;
 
 enum CreditStatus: string
 {
+    use \App\Support\TranslatedLabel;
+
     case Active = 'active';
     case OnHold = 'on_hold';
     case Blocked = 'blocked';
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return match ($this) {
             self::Active => 'Active',

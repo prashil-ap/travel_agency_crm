@@ -24,11 +24,11 @@ class DayBookPage extends BookPage
     protected function filterFields(): array
     {
         return [
-            Select::make('voucher_type')->label('Voucher type')->placeholder('All')
+            Select::make('voucher_type')->label('Voucher type')->placeholder(__('All'))
                 ->options(collect(VoucherType::cases())->mapWithKeys(fn ($t) => [$t->value => $t->label()])),
-            Select::make('account_id')->label('Account')->placeholder('All')->searchable()
+            Select::make('account_id')->label('Account')->placeholder(__('All'))->searchable()
                 ->options(fn () => Account::where('is_group', false)->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => $a->label()])),
-            Select::make('posted_by')->label('Staff')->placeholder('All')
+            Select::make('posted_by')->label('Staff')->placeholder(__('All'))
                 ->options(fn () => app(TenantContext::class)->getOrFail()->users()->orderBy('name')->pluck('users.name', 'users.id')),
         ];
     }

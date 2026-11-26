@@ -4,10 +4,10 @@
         (those are recorded under Billing → Receipts). Use <b>Transfer / deposit</b> to move money between cash and bank accounts.
     </p>
 
-    <x-filament::section heading="Recent cash & bank vouchers">
+    <x-filament::section :heading="__('Recent cash & bank vouchers')">
         <table class="w-full text-sm">
             <thead><tr class="border-b border-gray-200 text-left dark:border-white/10">
-                <th class="py-2 pe-3">Date</th><th class="py-2 pe-3">Voucher</th><th class="py-2 pe-3">Type</th><th class="py-2 pe-3">Narration</th><th class="py-2 text-end">Amount</th>
+                <th class="py-2 pe-3">{{ __('Date') }}</th><th class="py-2 pe-3">{{ __('Voucher') }}</th><th class="py-2 pe-3">{{ __('Type') }}</th><th class="py-2 pe-3">{{ __('Narration') }}</th><th class="py-2 text-end">{{ __('Amount') }}</th>
             </tr></thead>
             <tbody>
             @forelse ($this->recent() as $e)

@@ -88,11 +88,11 @@ class ReceiptResource extends Resource
                 Select::make('currency')->options(fn () => Currency::options())->default($base)->required()->searchable()->live(),
                 TextInput::make('amount')->required()->numeric()->minValue(0.001)->step('0.001'),
                 Select::make('method')->options(collect(ReceiptMethod::cases())->mapWithKeys(fn ($m) => [$m->value => $m->label()]))->required(),
-                TextInput::make('reference')->maxLength(60)->helperText('Cheque no. / transfer ref. (required for those methods)'),
+                TextInput::make('reference')->maxLength(60)->helperText(__('Cheque no. / transfer ref. (required for those methods)')),
                 Textarea::make('notes')->rows(2)->columnSpanFull(),
             ]),
             Section::make('Apply to invoices')
-                ->description('Optional. Split one payment across several invoices, or apply part of it. Anything not applied is held on account.')
+                ->description(__('Optional. Split one payment across several invoices, or apply part of it. Anything not applied is held on account.'))
                 ->schema([
                     Repeater::make('allocations')->hiddenLabel()->defaultItems(0)->columns(2)->schema([
                         Select::make('document_id')->label('Invoice / debit note')->required()
@@ -123,7 +123,7 @@ class ReceiptResource extends Resource
                 TextEntry::make('amount_base')->label('Amount (base)')->visible(fn (Receipt $record) => $record->currency !== app(TenantContext::class)->get()?->base_currency),
             ]),
             Section::make('Applied to')->columnSpanFull()->schema([
-                RepeatableEntry::make('allocations')->hiddenLabel()->columns(3)->placeholder('Not applied to any invoice yet.')->schema([
+                RepeatableEntry::make('allocations')->hiddenLabel()->columns(3)->placeholder(__('Not applied to any invoice yet.'))->schema([
                     TextEntry::make('document.number')->label('Document'),
                     TextEntry::make('allocated_on')->date(),
                     TextEntry::make('amount'),

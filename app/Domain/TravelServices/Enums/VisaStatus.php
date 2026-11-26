@@ -4,6 +4,8 @@ namespace App\Domain\TravelServices\Enums;
 
 enum VisaStatus: string
 {
+    use \App\Support\TranslatedLabel;
+
     case Draft = 'draft';
     case Submitted = 'submitted';
     case InProcess = 'in_process';
@@ -11,7 +13,7 @@ enum VisaStatus: string
     case Rejected = 'rejected';
     case Collected = 'collected';
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return match ($this) {
             self::InProcess => 'In process',

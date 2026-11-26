@@ -4,13 +4,15 @@ namespace App\Domain\Flights\Enums;
 
 enum TicketStatus: string
 {
+    use \App\Support\TranslatedLabel;
+
     case Issued = 'issued';
     case Cancelled = 'cancelled';
     case Refunded = 'refunded';
     case Reissued = 'reissued'; // replaced by a newer ticket (see original_ticket_id chain)
     case Void = 'void';
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return ucfirst($this->value);
     }

@@ -30,16 +30,16 @@ final class TicketForm
                 Select::make('passenger_id')->label('Passenger')->required()
                     ->options(fn () => $booking->passengers()->get()->mapWithKeys(fn ($p) => [$p->id => $p->ticketName()])),
                 MasterDataSelect::airline('airline_id', 'Validating airline')->required(),
-                TextInput::make('ticket_number')->required()->maxLength(20)->placeholder('910-1234567890'),
+                TextInput::make('ticket_number')->required()->maxLength(20)->placeholder(__('910-1234567890')),
                 DatePicker::make('issue_date')->required()->default(now())->maxDate(now()),
                 Select::make('travel_class')->options(collect(TravelClass::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()]))
                     ->default('economy')->required(),
-                TextInput::make('baggage_allowance')->maxLength(60)->placeholder('30 kg / 2PC'),
+                TextInput::make('baggage_allowance')->maxLength(60)->placeholder(__('30 kg / 2PC')),
                 TextInput::make('fare_basis')->maxLength(20),
             ]),
             ...($includeAmounts ? [Section::make('Fare')->columns(3)->schema([
                 Select::make('currency')->options(fn () => Currency::options())->default($base)->required()->searchable()
-                    ->helperText("Converted to {$base} with the exchange rate on the issue date."),
+                    ->helperText(__('Converted to :currency with the exchange rate on the issue date.', ['currency' => $base])),
                 TextInput::make('purchase_cost')->label('Purchase cost (net to supplier)')->required()->numeric()->minValue(0)->step('0.001'),
                 TextInput::make('selling_price')->label('Selling price (to customer)')->required()->numeric()->minValue(0)->step('0.001'),
             ])] : []),
@@ -55,7 +55,7 @@ final class TicketForm
             ->schema([
                 Grid::make(4)->schema([
                     MasterDataSelect::airline('airline_id', 'Airline')->required(),
-                    TextInput::make('flight_number')->required()->maxLength(8)->placeholder('WY101'),
+                    TextInput::make('flight_number')->required()->maxLength(8)->placeholder(__('WY101')),
                     MasterDataSelect::airport('departure_airport_id', 'From')->required(),
                     MasterDataSelect::airport('arrival_airport_id', 'To')->required(),
                     DateTimePicker::make('departure_at')->label('Departs (local)')->required()->seconds(false),
@@ -69,7 +69,7 @@ final class TicketForm
     {
         return [
             Section::make($refunds ? 'Refund amounts' : 'Charges')
-                ->description('In the ticket currency. Record supplier and customer amounts separately: they are accounted for differently.')
+                ->description(__('In the ticket currency. Record supplier and customer amounts separately: they are accounted for differently.'))
                 ->columns(2)->schema(array_values(array_filter([
                     $refunds ? TextInput::make('supplier_refund')->label('Refund from supplier')->numeric()->minValue(0)->step('0.001')->default('0') : null,
                     $refunds ? TextInput::make('customer_refund')->label('Refund to customer')->numeric()->minValue(0)->step('0.001')->default('0') : null,

@@ -36,12 +36,12 @@ class PassengersRelationManager extends RelationManager
                 $withTraveller ? Select::make('traveller_id')->label('From saved travellers')->columnSpanFull()
                     ->options(fn () => Traveller::where('customer_id', $this->getOwnerRecord()->customer_id)->get()
                         ->mapWithKeys(fn (Traveller $t) => [$t->id => $t->full_name]))
-                    ->helperText('Optional. Leave the fields below blank to copy them from the saved traveller.') : null,
+                    ->helperText(__('Optional. Leave the fields below blank to copy them from the saved traveller.')) : null,
                 Select::make('passenger_type')->options(collect(PassengerType::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()]))
                     ->default('adult')->required(),
                 Select::make('title')->options(['Mr' => 'Mr', 'Mrs' => 'Mrs', 'Ms' => 'Ms', 'Miss' => 'Miss', 'Mstr' => 'Mstr', 'Dr' => 'Dr']),
                 DatePicker::make('date_of_birth')->maxDate(now()),
-                TextInput::make('first_name')->maxLength(100)->helperText('As in passport')
+                TextInput::make('first_name')->maxLength(100)->helperText(__('As in passport'))
                     ->required(fn ($get) => $withTraveller ? ! $get('traveller_id') : true),
                 TextInput::make('last_name')->maxLength(100)->required(fn ($get) => $withTraveller ? ! $get('traveller_id') : true),
                 Select::make('nationality')->options(Countries::options())->searchable(),
@@ -74,9 +74,9 @@ class PassengersRelationManager extends RelationManager
                     ->action(function (array $data) {
                         try {
                             app(BookingService::class)->addPassenger($this->getOwnerRecord(), $data);
-                            Notification::make()->success()->title('Passenger added')->send();
+                            Notification::make()->success()->title(__('Passenger added'))->send();
                         } catch (BookingRuleViolation $e) {
-                            Notification::make()->danger()->title('Cannot add passenger')->body($e->getMessage())->send();
+                            Notification::make()->danger()->title(__('Cannot add passenger'))->body(__($e->getMessage()))->send();
                         }
                     }),
             ])
@@ -90,7 +90,7 @@ class PassengersRelationManager extends RelationManager
                         try {
                             app(BookingService::class)->removePassenger($record);
                         } catch (BookingRuleViolation $e) {
-                            Notification::make()->danger()->title('Cannot remove')->body($e->getMessage())->send();
+                            Notification::make()->danger()->title(__('Cannot remove'))->body(__($e->getMessage()))->send();
                         }
                     }),
             ]);

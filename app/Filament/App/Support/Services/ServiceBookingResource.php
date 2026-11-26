@@ -72,7 +72,8 @@ abstract class ServiceBookingResource extends Resource
         return static::module();
     }
 
-    public static function getModelLabel(): string
+    /** English singular label; TranslatesResourceLabels translates it (and its English plural). */
+    protected static function baseModelLabel(): string
     {
         return strtolower(ServiceTypes::get(static::module())->label);
     }
@@ -137,7 +138,7 @@ abstract class ServiceBookingResource extends Resource
                 ->schema([Group::make(static::detailFields())->statePath('detail')->columns(3)]),
             Section::make('Price')->columns(3)->schema([
                 Select::make('currency')->options(fn () => Currency::options())->default($base)->required()->searchable()
-                    ->helperText(fn () => "Converted to {$base()} with the exchange rate on the booking date."),
+                    ->helperText(fn () => __('Converted to :currency with the exchange rate on the booking date.', ['currency' => $base()])),
                 TextInput::make('purchase_cost')->label('Purchase cost (net to supplier)')->required()->numeric()->minValue(0)->step('0.001'),
                 TextInput::make('selling_price')->label('Selling price (to customer)')->required()->numeric()->minValue(0)->step('0.001'),
             ]),

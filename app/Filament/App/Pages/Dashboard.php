@@ -24,7 +24,7 @@ class Dashboard extends BaseDashboard
 
     public function getTitle(): string
     {
-        return 'Dashboard';
+        return __('Dashboard');
     }
 
     public function getHeading(): string
@@ -43,9 +43,9 @@ class Dashboard extends BaseDashboard
         $h = (int) now($tz)->format('G');
 
         return match (true) {
-            $h < 12 => 'Good morning',
-            $h < 17 => 'Good afternoon',
-            default => 'Good evening',
+            $h < 12 => __('Good morning'),
+            $h < 17 => __('Good afternoon'),
+            default => __('Good evening'),
         };
     }
 }

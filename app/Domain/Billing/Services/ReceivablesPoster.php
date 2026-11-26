@@ -75,7 +75,7 @@ class ReceivablesPoster
         $entry = $this->gateway->submit(
             $isCredit ? 'credit_note' : ($doc->type === DocumentType::DebitNote ? 'debit_note' : 'invoice'),
             $isCredit ? VoucherType::CreditNote : ($doc->type === DocumentType::DebitNote ? VoucherType::DebitNote : VoucherType::Sales),
-            $doc->issue_date, "{$doc->type->label()} {$doc->number} – {$doc->customer->name}", $lines, $doc, "sales_document:{$doc->id}",
+            $doc->issue_date, "{$doc->type->englishLabel()} {$doc->number} – {$doc->customer->name}", $lines, $doc, "sales_document:{$doc->id}",
         );
         if ($entry instanceof \App\Domain\Accounting\Models\JournalEntry) {
             $doc->forceFill(['journal_entry_id' => $entry->id, 'financially_posted_at' => now()])->save();

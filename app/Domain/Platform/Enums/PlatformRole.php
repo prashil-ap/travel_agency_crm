@@ -7,6 +7,8 @@ namespace App\Domain\Platform\Enums;
  */
 enum PlatformRole: string
 {
+    use \App\Support\TranslatedLabel;
+
     case SuperAdmin = 'super_admin';
     case SupportAdmin = 'support_admin';
     case SubscriptionAdmin = 'subscription_admin';
@@ -33,7 +35,7 @@ enum PlatformRole: string
         return in_array('*', $abilities, true) || in_array($ability, $abilities, true);
     }
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return match ($this) {
             self::SuperAdmin => 'Super Admin',

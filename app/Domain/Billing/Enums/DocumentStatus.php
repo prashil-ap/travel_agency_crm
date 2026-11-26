@@ -4,6 +4,8 @@ namespace App\Domain\Billing\Enums;
 
 enum DocumentStatus: string
 {
+    use \App\Support\TranslatedLabel;
+
     case Draft = 'draft';
     case Sent = 'sent';             // quotation shared with customer
     case Accepted = 'accepted';     // quotation
@@ -14,7 +16,7 @@ enum DocumentStatus: string
     case Paid = 'paid';             // invoice / debit note fully settled; credit note fully applied
     case Void = 'void';
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return match ($this) {
             self::PartiallyPaid => 'Partially paid',

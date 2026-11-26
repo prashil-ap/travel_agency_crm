@@ -54,9 +54,9 @@ class AccountingSettingsPage extends Page
         return $schema->statePath('data')->components([
             Section::make('Accountant verification')->schema([
                 Toggle::make('require_verification')->label('Financial entries need a second person\'s approval before posting')
-                    ->helperText('Invoices, receipts, supplier bills and payments, ticket charges, journal and cash/bank vouchers wait in Accounting → Verification. Nobody can approve their own entry. Recommended: on.'),
+                    ->helperText(__('Invoices, receipts, supplier bills and payments, ticket charges, journal and cash/bank vouchers wait in Accounting → Verification. Nobody can approve their own entry. Recommended: on.')),
             ]),
-            Section::make('Credit ageing')->description('Days overdue at which each ageing column ends. Default 7 / 15 / 30 gives: Not due · 1–7 · 8–15 · 16–30 · Above 30.')
+            Section::make('Credit ageing')->description(__('Days overdue at which each ageing column ends. Default 7 / 15 / 30 gives: Not due · 1–7 · 8–15 · 16–30 · Above 30.'))
                 ->columns(3)->schema([
                     TextInput::make('b1')->label('First column ends at')->integer()->minValue(1)->required()->suffix('days'),
                     TextInput::make('b2')->label('Second column ends at')->integer()->minValue(2)->required()->suffix('days'),
@@ -75,10 +75,10 @@ class AccountingSettingsPage extends Page
                 'ageing_buckets' => [$s['b1'], $s['b2'], $s['b3']],
             ]);
         } catch (InvalidArgumentException $e) {
-            Notification::make()->danger()->title('Not saved')->body($e->getMessage())->send();
+            Notification::make()->danger()->title(__('Not saved'))->body(__($e->getMessage()))->send();
 
             return;
         }
-        Notification::make()->success()->title('Settings saved')->send();
+        Notification::make()->success()->title(__('Settings saved'))->send();
     }
 }

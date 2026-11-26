@@ -35,18 +35,18 @@ class ViewReceipt extends ViewRecord
                 ])
                 ->action(function (array $data) {
                     BillingPages::attempt(fn () => app(BillingService::class)->allocateExisting($this->record, SalesDocument::findOrFail($data['document_id']), $data['amount']));
-                    Notification::make()->success()->title('Applied')->send();
+                    Notification::make()->success()->title(__('Applied'))->send();
                     $this->record->refresh();
                 }),
 
             Action::make('void')->icon('heroicon-o-no-symbol')->color('danger')
                 ->visible(fn () => ! $this->record->isVoid() && auth()->user()->can('invoices.void'))
                 ->requiresConfirmation()
-                ->modalDescription('Use for bounced cheques or entry mistakes. Invoices it paid become unpaid again.')
+                ->modalDescription(__('Use for bounced cheques or entry mistakes. Invoices it paid become unpaid again.'))
                 ->schema([Textarea::make('reason')->required()->maxLength(255)])
                 ->action(function (array $data) {
                     BillingPages::attempt(fn () => app(BillingService::class)->voidReceipt($this->record, $data['reason']));
-                    Notification::make()->success()->title('Receipt voided')->send();
+                    Notification::make()->success()->title(__('Receipt voided'))->send();
                     $this->record->refresh();
                 }),
         ];

@@ -24,13 +24,13 @@ class AgeingService
      */
     public static function buckets(): array
     {
-        $out = ['current' => 'Not due'];
+        $out = ['current' => __('Not due')];
         $from = 1;
         foreach (app(\App\Domain\Accounting\Services\AccountingSettings::class)->ageingBuckets() as $i => $to) {
-            $out['b'.($i + 1)] = "{$from}–{$to} days";
+            $out['b'.($i + 1)] = __(':from–:to days', ['from' => $from, 'to' => $to]);
             $from = $to + 1;
         }
-        $out['over'] = 'Above '.($from - 1).' days';
+        $out['over'] = __('Above :days days', ['days' => $from - 1]);
 
         return $out;
     }

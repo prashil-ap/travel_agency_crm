@@ -42,8 +42,8 @@ class ServiceCategoryResource extends Resource
                 ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule) => $rule->where('tenant_id', app(\App\Domain\Tenancy\TenantContext::class)->id()))
                 ->disabled(fn (?ServiceCategory $record) => (bool) $record?->is_system),
             Select::make('module')->options(collect(Module::cases())->mapWithKeys(fn (Module $m) => [$m->value => $m->label()]))
-                ->placeholder('Always available')
-                ->helperText('Category is hidden while its module is disabled.')
+                ->placeholder(__('Always available'))
+                ->helperText(__('Category is hidden while its module is disabled.'))
                 ->disabled(fn (?ServiceCategory $record) => (bool) $record?->is_system),
             TextInput::make('sort_order')->integer()->default(0),
             Toggle::make('is_active')->default(true),
@@ -57,7 +57,7 @@ class ServiceCategoryResource extends Resource
             ->columns([
                 TextColumn::make('name')->searchable(),
                 TextColumn::make('code')->badge()->color('gray'),
-                TextColumn::make('module')->formatStateUsing(fn (?Module $state) => $state?->label())->placeholder('Always available'),
+                TextColumn::make('module')->formatStateUsing(fn (?Module $state) => $state?->label())->placeholder(__('Always available')),
                 IconColumn::make('is_system')->label('Default')->boolean(),
                 IconColumn::make('is_active')->label('Active')->boolean(),
             ])

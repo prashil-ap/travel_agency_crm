@@ -202,7 +202,7 @@ class BillingService
             }
             $this->poster->postDocument($doc);
             $issued = $doc;
-            DB::afterCommit(fn () => app(\App\Domain\Notifications\FinancialAlerts::class)->afterCharge($issued));
+            \App\Domain\Notifications\FinancialAlerts::afterCommit(fn ($alerts) => $alerts->afterCharge($issued));
 
             return $doc;
         });

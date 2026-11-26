@@ -88,6 +88,6 @@ class AccountMappingsPage extends Page
         if ($changed) {
             app(AuditLogger::class)->log('accounting.mappings_changed', null, array_map(fn ($c) => $c[0], $changed), array_map(fn ($c) => $c[1], $changed));
         }
-        Notification::make()->success()->title('Mappings saved')->body('New postings use these accounts; existing entries are unchanged.')->send();
+        Notification::make()->success()->title(__('Mappings saved'))->body(__('New postings use these accounts; existing entries are unchanged.'))->send();
     }
 }

@@ -20,8 +20,8 @@ class CreateJournalEntry extends CreateRecord
         try {
             $result = app(JournalVoucherService::class)->postManual($data['entry_date'], $data['narration'], array_values($data['lines'] ?? []));
             if ($result instanceof \App\Domain\Accounting\Models\PostingRequest) {
-                Notification::make()->success()->title('Sent for verification')
-                    ->body('The voucher posts once another accountant approves it.')->send();
+                Notification::make()->success()->title(__('Sent for verification'))
+                    ->body(__('The voucher posts once another accountant approves it.'))->send();
                 $this->redirect(\App\Filament\App\Resources\Verification\VerificationResource::getUrl());
 
                 throw new Halt;
@@ -29,7 +29,7 @@ class CreateJournalEntry extends CreateRecord
 
             return $result;
         } catch (PostingRejected|AuthorizationException $e) {
-            Notification::make()->danger()->title('Not posted')->body($e->getMessage())->send();
+            Notification::make()->danger()->title(__('Not posted'))->body(__($e->getMessage()))->send();
 
             throw new Halt;
         }

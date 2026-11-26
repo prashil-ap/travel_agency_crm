@@ -59,7 +59,7 @@ class PostingGateway
             'idempotency_key' => $idempotencyKey, 'status' => 'pending', 'created_by' => $this->creatorOf($source),
         ])->save();
         $this->audit->log('verification.submitted', $request, null, ['category' => $category, 'amount' => $total, 'narration' => $request->narration]);
-        DB::afterCommit(fn () => app(\App\Domain\Notifications\FinancialAlerts::class)->pendingVerification($request));
+        \App\Domain\Notifications\FinancialAlerts::afterCommit(fn ($alerts) => $alerts->pendingVerification($request));
 
         return $request;
     }
@@ -77,7 +77,7 @@ class PostingGateway
             'status' => 'pending', 'created_by' => auth()->id(),
         ])->save();
         $this->audit->log('verification.submitted', $request, null, ['category' => $category, 'narration' => $request->narration]);
-        DB::afterCommit(fn () => app(\App\Domain\Notifications\FinancialAlerts::class)->pendingVerification($request));
+        \App\Domain\Notifications\FinancialAlerts::afterCommit(fn ($alerts) => $alerts->pendingVerification($request));
 
         return $request;
     }
@@ -194,9 +194,12 @@ class PostingGateway
     /** The person accountable for the entry: who created/issued the source record, else the submitter. */
     private function creatorOf(?Model $source): ?int
     {
+        // Read raw attributes: not every source has every column (ticket events have user_id, not
+        // created_by), and strict mode throws on missing attributes.
+        $attributes = $source?->getAttributes() ?? [];
         foreach (['created_by', 'issued_by', 'user_id', 'posted_by'] as $col) {
-            if ($source && $source->getAttribute($col)) {
-                return (int) $source->getAttribute($col);
+            if (! empty($attributes[$col])) {
+                return (int) $attributes[$col];
             }
         }
 

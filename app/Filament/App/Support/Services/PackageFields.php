@@ -20,7 +20,7 @@ final class PackageFields
             Select::make('country')->options(Countries::options())->searchable(),
             TextInput::make('adults')->integer()->minValue(1)->default(1)->required(),
             TextInput::make('children')->integer()->minValue(0)->default(0),
-            Textarea::make('inclusions')->rows(3)->columnSpanFull()->placeholder('Hotel, transfers, sightseeing, meals...'),
+            Textarea::make('inclusions')->rows(3)->columnSpanFull()->placeholder(__('Hotel, transfers, sightseeing, meals...')),
             Textarea::make('itinerary')->rows(5)->columnSpanFull(),
         ];
     }

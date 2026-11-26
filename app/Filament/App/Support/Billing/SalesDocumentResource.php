@@ -56,9 +56,10 @@ abstract class SalesDocumentResource extends Resource
         return Module::Invoicing;
     }
 
-    public static function getModelLabel(): string
+    /** English singular label; TranslatesResourceLabels translates it (and its English plural). */
+    protected static function baseModelLabel(): string
     {
-        return strtolower(static::documentType()->label());
+        return strtolower(static::documentType()->englishLabel());
     }
 
     public static function getEloquentQuery(): Builder
@@ -121,8 +122,8 @@ abstract class SalesDocumentResource extends Resource
                     ->getOptionLabelUsing(fn ($value) => ($c = Customer::withTrashed()->find($value)) ? "{$c->name} ({$c->code})" : null),
                 Select::make('currency')->options(fn () => Currency::options())->default($base)->required()->searchable()->live(),
                 DatePicker::make('issue_date')->required()->default(now()),
-                $type->isReceivable() ? DatePicker::make('due_date')->helperText('Blank = customer payment terms') : null,
-                $type === DocumentType::Quotation ? DatePicker::make('valid_until')->helperText('Blank = default validity') : null,
+                $type->isReceivable() ? DatePicker::make('due_date')->helperText(__('Blank = customer payment terms')) : null,
+                $type === DocumentType::Quotation ? DatePicker::make('valid_until')->helperText(__('Blank = default validity')) : null,
                 in_array($type, [DocumentType::CreditNote, DocumentType::DebitNote], true)
                     ? Select::make('related_document_id')->label('Against invoice')->required($type === DocumentType::CreditNote)->searchable()
                         ->options(fn (Get $get) => $get('customer_id') ? SalesDocument::where('customer_id', $get('customer_id'))
@@ -134,7 +135,7 @@ abstract class SalesDocumentResource extends Resource
             ]))),
             Section::make('Add booking items')->collapsible()
                 ->visible(fn () => $type !== DocumentType::CreditNote)
-                ->description('Unbilled tickets, services and charges of this customer in the selected currency. They are added as lines (choose tax per line).')
+                ->description(__('Unbilled tickets, services and charges of this customer in the selected currency. They are added as lines (choose tax per line).'))
                 ->schema([
                     Select::make('booking_items')->hiddenLabel()->multiple()->searchable()->dehydrated()
                         ->options(fn (Get $get) => $get('customer_id') && $get('currency')
@@ -198,7 +199,7 @@ abstract class SalesDocumentResource extends Resource
         return $table
             ->defaultSort('id', 'desc')
             ->columns([
-                TextColumn::make('number')->searchable()->sortable()->weight('bold')->placeholder('Draft'),
+                TextColumn::make('number')->searchable()->sortable()->weight('bold')->placeholder(__('Draft')),
                 TextColumn::make('customer.name')->searchable()->limit(30),
                 TextColumn::make('issue_date')->date()->sortable(),
                 TextColumn::make('due_date')->date()->sortable()->toggleable()

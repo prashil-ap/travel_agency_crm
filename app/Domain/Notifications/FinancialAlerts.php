@@ -31,6 +31,20 @@ class FinancialAlerts
 
     public function __construct(private TenantNotifier $notifier, private TenantContext $context, private CustomerCreditService $credit) {}
 
+    /**
+     * Run an alert after the surrounding transaction commits (never for rolled-back work), inside
+     * the tenant that was current when it was scheduled — by commit time the request or job may
+     * already have left that tenant's context.
+     */
+    public static function afterCommit(callable $alert): void
+    {
+        $context = app(TenantContext::class);
+        $tenant = $context->get();
+        \Illuminate\Support\Facades\DB::afterCommit(function () use ($context, $tenant, $alert) {
+            $tenant ? $context->run($tenant, fn () => $alert(app(self::class))) : $alert(app(self::class));
+        });
+    }
+
     /** New credit purchase, utilisation threshold and limit reached — after an invoice/debit note is issued. */
     public function afterCharge(SalesDocument $doc): void
     {

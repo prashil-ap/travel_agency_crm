@@ -36,7 +36,7 @@ class HistoryRelationManager extends RelationManager
                 TextColumn::make('supplier_refund')->label('Supplier refund')->formatStateUsing($amount('supplier_refund'))->placeholder('-'),
                 TextColumn::make('customer_refund')->label('Customer refund')->formatStateUsing($amount('customer_refund'))->placeholder('-'),
                 TextColumn::make('reason')->limit(40)->tooltip(fn (TicketEvent $record) => $record->reason)->placeholder('-'),
-                TextColumn::make('user.name')->label('By')->placeholder('System'),
+                TextColumn::make('user.name')->label('By')->placeholder(__('System')),
             ]);
     }
 }

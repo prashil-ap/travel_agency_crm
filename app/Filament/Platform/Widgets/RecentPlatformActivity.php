@@ -29,7 +29,7 @@ class RecentPlatformActivity extends TableWidget
                 TextColumn::make('created_at')->since(),
                 TextColumn::make('action')->badge(),
                 TextColumn::make('tenant.name')->placeholder('-'),
-                TextColumn::make('user.name')->placeholder('System'),
+                TextColumn::make('user.name')->placeholder(__('System')),
             ]);
     }
 }

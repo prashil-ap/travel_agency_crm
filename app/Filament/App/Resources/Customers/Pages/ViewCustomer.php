@@ -70,7 +70,7 @@ class ViewCustomer extends ViewRecord
             $callback();
             Notification::make()->success()->title($success)->send();
         } catch (AuthorizationException|\InvalidArgumentException $e) {
-            Notification::make()->danger()->title('Not allowed')->body($e->getMessage())->send();
+            Notification::make()->danger()->title(__('Not allowed'))->body(__($e->getMessage()))->send();
         }
         $this->record->refresh();
     }

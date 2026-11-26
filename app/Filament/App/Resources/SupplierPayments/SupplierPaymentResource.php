@@ -63,11 +63,11 @@ class SupplierPaymentResource extends Resource
                 Select::make('account_id')->label('Paid from')->required()->options(fn () => ExpenseResource::cashBankOptions()),
                 Select::make('currency')->options(fn () => Currency::options())->default($base)->required()->searchable()->live(),
                 TextInput::make('amount')->required()->numeric()->minValue(0.001)->step('0.001'),
-                TextInput::make('reference')->maxLength(60)->placeholder('Cheque / transfer ref.'),
+                TextInput::make('reference')->maxLength(60)->placeholder(__('Cheque / transfer ref.')),
                 Textarea::make('notes')->rows(1)->columnSpanFull(),
             ]),
             Section::make('Settle bills')
-                ->description('Split one payment across several bills, or pay part of a bill. Anything not applied is kept as an advance to the supplier.')
+                ->description(__('Split one payment across several bills, or pay part of a bill. Anything not applied is kept as an advance to the supplier.'))
                 ->schema([
                     Repeater::make('allocations')->hiddenLabel()->columns(2)
                         ->default(fn () => request()->integer('bill') ? [['bill_id' => request()->integer('bill'), 'amount' => null]] : [])
@@ -90,7 +90,7 @@ class SupplierPaymentResource extends Resource
                 TextEntry::make('payment_date')->date(),
                 TextEntry::make('account.name')->label('Paid from'),
                 TextEntry::make('reference')->placeholder('-'),
-                TextEntry::make('journalEntry.number')->label('Journal entry')->placeholder('Not posted'),
+                TextEntry::make('journalEntry.number')->label('Journal entry')->placeholder(__('Not posted')),
                 TextEntry::make('creator.name')->label('Recorded by')->placeholder('-'),
                 TextEntry::make('void_reason')->color('danger')->visible(fn (SupplierPayment $record) => $record->isVoid()),
                 TextEntry::make('notes')->placeholder('-')->columnSpanFull(),
@@ -100,7 +100,7 @@ class SupplierPaymentResource extends Resource
                 TextEntry::make('unallocated_amount')->label('Advance (not applied)')->state(fn (SupplierPayment $record) => "{$record->currency} {$record->unallocated()}"),
             ]),
             Section::make('Applied to')->columnSpanFull()->schema([
-                RepeatableEntry::make('allocations')->hiddenLabel()->columns(3)->placeholder('Not applied to any bill.')->schema([
+                RepeatableEntry::make('allocations')->hiddenLabel()->columns(3)->placeholder(__('Not applied to any bill.'))->schema([
                     TextEntry::make('bill.number')->label('Bill'),
                     TextEntry::make('allocated_on')->date(),
                     TextEntry::make('amount'),

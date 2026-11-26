@@ -4,6 +4,8 @@ namespace App\Domain\Accounting\Enums;
 
 enum VoucherType: string
 {
+    use \App\Support\TranslatedLabel;
+
     case Sales = 'sales';
     case Purchase = 'purchase';
     case Payment = 'payment';
@@ -17,7 +19,7 @@ enum VoucherType: string
     case Opening = 'opening';
     case Closing = 'closing';
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return match ($this) {
             self::CreditNote => 'Credit note',

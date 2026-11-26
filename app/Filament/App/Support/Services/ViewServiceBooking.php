@@ -41,7 +41,7 @@ abstract class ViewServiceBooking extends ViewRecord
     private static function charges(bool $refunds = false): array
     {
         return [
-            Section::make($refunds ? 'Refund amounts' : 'Charges')->description('In the booking currency. Supplier and customer amounts are recorded separately.')
+            Section::make($refunds ? 'Refund amounts' : 'Charges')->description(__('In the booking currency. Supplier and customer amounts are recorded separately.'))
                 ->columns(2)->schema(array_values(array_filter([
                     $refunds ? TextInput::make('supplier_refund')->label('Refund from supplier')->numeric()->minValue(0)->step('0.001')->default('0') : null,
                     $refunds ? TextInput::make('customer_refund')->label('Refund to customer')->numeric()->minValue(0)->step('0.001')->default('0') : null,
@@ -104,7 +104,7 @@ abstract class ViewServiceBooking extends ViewRecord
                     ->requiresConfirmation()
                     ->action(function () use ($svc) {
                         ServicePages::attempt(fn () => $svc()->delete($this->record));
-                        Notification::make()->success()->title('Deleted')->send();
+                        Notification::make()->success()->title(__('Deleted'))->send();
                         $this->redirect(static::getResource()::getUrl('index'));
                     }),
             ])->label('More')->button()->color('gray'),

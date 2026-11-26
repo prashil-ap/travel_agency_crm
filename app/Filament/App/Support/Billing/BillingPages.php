@@ -40,7 +40,7 @@ final class BillingPages
         try {
             return $callback();
         } catch (BillingRuleViolation|MissingExchangeRate|AuthorizationException|\App\Domain\Parties\Exceptions\CreditLimitExceeded|\App\Domain\Accounting\Exceptions\PostingRejected $e) {
-            Notification::make()->danger()->title($failTitle)->body($e->getMessage())->send();
+            Notification::make()->danger()->title($failTitle)->body(__($e->getMessage()))->send();
 
             throw new Halt;
         }

@@ -4,6 +4,8 @@ namespace App\Domain\Flights\Enums;
 
 enum TicketEventType: string
 {
+    use \App\Support\TranslatedLabel;
+
     case Issued = 'issued';
     case Updated = 'updated';
     case Cancelled = 'cancelled';
@@ -12,7 +14,7 @@ enum TicketEventType: string
     case DateChanged = 'date_changed';
     case Voided = 'voided';
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return match ($this) {
             self::DateChanged => 'Date change',

@@ -34,7 +34,7 @@ class InsuranceResource extends ServiceBookingResource
         return [
             TextInput::make('plan_name')->required()->maxLength(255),
             TextInput::make('policy_number')->maxLength(60),
-            TextInput::make('coverage_area')->maxLength(60)->placeholder('GCC, Schengen, Worldwide excl. USA...'),
+            TextInput::make('coverage_area')->maxLength(60)->placeholder(__('GCC, Schengen, Worldwide excl. USA...')),
             TextInput::make('insured_count')->label('People insured')->integer()->minValue(1)->default(1)->required(),
         ];
     }

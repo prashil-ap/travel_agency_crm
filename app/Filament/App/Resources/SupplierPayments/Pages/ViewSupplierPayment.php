@@ -48,7 +48,7 @@ class ViewSupplierPayment extends ViewRecord
 
             Action::make('void')->icon('heroicon-o-no-symbol')->color('danger')
                 ->visible(fn () => ! $this->record->isVoid() && auth()->user()->can('suppliers.payments'))
-                ->requiresConfirmation()->modalDescription('Posts a reversal entry. Bills it settled become unpaid again.')
+                ->requiresConfirmation()->modalDescription(__('Posts a reversal entry. Bills it settled become unpaid again.'))
                 ->schema([Textarea::make('reason')->required()->maxLength(255)])
                 ->action(function (array $data) use ($svc) {
                     SupplierBillResource::attempt(fn () => $svc()->voidPayment($this->record, $data['reason']), 'Not voided');

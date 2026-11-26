@@ -57,11 +57,11 @@ class RecurringExpenseResource extends Resource
         $paysNow = fn (Get $get) => (ExpensePaymentMethod::tryFrom((string) ($get('payment_method') instanceof ExpensePaymentMethod ? $get('payment_method')->value : $get('payment_method'))) ?? ExpensePaymentMethod::Bank)->paysNow();
 
         return $schema->components([
-            Section::make('Schedule')->description('A draft expense is created on each run date for someone to review and submit. Nothing is posted automatically.')
+            Section::make('Schedule')->description(__('A draft expense is created on each run date for someone to review and submit. Nothing is posted automatically.'))
                 ->columns(3)->schema([
-                    TextInput::make('name')->required()->maxLength(255)->placeholder('Office rent'),
+                    TextInput::make('name')->required()->maxLength(255)->placeholder(__('Office rent')),
                     Select::make('frequency')->options(collect(Frequency::cases())->mapWithKeys(fn ($f) => [$f->value => $f->label()]))->default('monthly')->required(),
-                    TextInput::make('day_of_month')->integer()->minValue(1)->maxValue(31)->helperText('Monthly/quarterly/yearly. Short months use their last day.'),
+                    TextInput::make('day_of_month')->integer()->minValue(1)->maxValue(31)->helperText(__('Monthly/quarterly/yearly. Short months use their last day.')),
                     DatePicker::make('start_date')->required()->default(now()->startOfMonth()->addMonth()),
                     DatePicker::make('end_date')->after('start_date'),
                     Toggle::make('is_active')->default(true)->inline(false),
@@ -73,7 +73,7 @@ class RecurringExpenseResource extends Resource
                 ExpenseResource::supplierSelect(),
                 Select::make('currency')->options(fn () => Currency::options())->default($base)->required()->searchable(),
                 TextInput::make('amount')->label('Amount (before tax)')->required()->numeric()->minValue(0.001)->step('0.001'),
-                Select::make('tax_rate_id')->label('VAT')->placeholder('No VAT')
+                Select::make('tax_rate_id')->label('VAT')->placeholder(__('No VAT'))
                     ->options(fn () => TaxRate::where('is_active', true)->get()->mapWithKeys(fn ($t) => [$t->id => $t->label()])),
                 Select::make('payment_method')->required()->live()->default('bank')
                     ->options(collect(ExpensePaymentMethod::cases())->reject(fn ($m) => $m === ExpensePaymentMethod::Partial)->mapWithKeys(fn ($m) => [$m->value => $m->label()])),
@@ -92,8 +92,8 @@ class RecurringExpenseResource extends Resource
                 TextColumn::make('name')->searchable()->weight('bold')->description(fn (RecurringExpense $record) => $record->category?->name),
                 TextColumn::make('frequency')->formatStateUsing(fn (Frequency $state) => $state->label())->badge()->color('gray'),
                 TextColumn::make('amount')->formatStateUsing(fn ($state, RecurringExpense $record) => "{$record->currency} {$state}")->alignEnd(),
-                TextColumn::make('next_run_date')->label('Next draft')->date()->sortable()->placeholder('Finished'),
-                TextColumn::make('last_generated_for')->label('Last generated')->date()->placeholder('Never'),
+                TextColumn::make('next_run_date')->label('Next draft')->date()->sortable()->placeholder(__('Finished')),
+                TextColumn::make('last_generated_for')->label('Last generated')->date()->placeholder(__('Never')),
                 IconColumn::make('is_active')->label('Active')->boolean(),
             ])
             ->recordActions([EditAction::make(), DeleteAction::make()]);

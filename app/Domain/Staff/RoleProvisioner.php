@@ -40,7 +40,7 @@ class RoleProvisioner
                 foreach (SystemRole::cases() as $system) {
                     $role = Role::firstOrCreate(
                         ['tenant_id' => $tenant->id, 'key' => $system->value],
-                        ['name' => $system->label(), 'guard_name' => 'web', 'is_system' => true, 'description' => $system->description()],
+                        ['name' => $system->englishLabel(), 'guard_name' => 'web', 'is_system' => true, 'description' => $system->description()],
                     );
 
                     // Offer each default permission exactly once (new roles get all; existing roles get

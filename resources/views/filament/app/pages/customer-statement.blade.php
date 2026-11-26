@@ -10,13 +10,13 @@
                 <table class="w-full text-sm">
                     <thead>
                         <tr class="border-b border-gray-200 text-left dark:border-white/10">
-                            <th class="py-2 pe-3">Date</th>
-                            <th class="py-2 pe-3">Type</th>
-                            <th class="py-2 pe-3">Number</th>
-                            <th class="py-2 pe-3">Reference</th>
-                            <th class="py-2 pe-3 text-end">Debit</th>
-                            <th class="py-2 pe-3 text-end">Credit</th>
-                            <th class="py-2 text-end">Balance</th>
+                            <th class="py-2 pe-3">{{ __('Date') }}</th>
+                            <th class="py-2 pe-3">{{ __('Type') }}</th>
+                            <th class="py-2 pe-3">{{ __('Number') }}</th>
+                            <th class="py-2 pe-3">{{ __('Reference') }}</th>
+                            <th class="py-2 pe-3 text-end">{{ __('Debit') }}</th>
+                            <th class="py-2 pe-3 text-end">{{ __('Credit') }}</th>
+                            <th class="py-2 text-end">{{ __('Balance') }}</th>
                         </tr>
                     </thead>
                     <tbody>

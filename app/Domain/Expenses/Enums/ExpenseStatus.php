@@ -4,13 +4,15 @@ namespace App\Domain\Expenses\Enums;
 
 enum ExpenseStatus: string
 {
+    use \App\Support\TranslatedLabel;
+
     case Draft = 'draft';
     case PendingVerification = 'pending_verification';
     case Approved = 'approved';
     case Rejected = 'rejected';
     case Void = 'void';
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return match ($this) {
             self::PendingVerification => 'Pending verification',

@@ -25,7 +25,7 @@ class EditBooking extends EditRecord
         try {
             return app(BookingService::class)->update($record, $data);
         } catch (BookingRuleViolation $e) {
-            Notification::make()->danger()->title('Cannot update booking')->body($e->getMessage())->send();
+            Notification::make()->danger()->title(__('Cannot update booking'))->body(__($e->getMessage()))->send();
 
             throw new Halt;
         }

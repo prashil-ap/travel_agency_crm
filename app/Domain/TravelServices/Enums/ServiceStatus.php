@@ -4,13 +4,15 @@ namespace App\Domain\TravelServices\Enums;
 
 enum ServiceStatus: string
 {
+    use \App\Support\TranslatedLabel;
+
     case Pending = 'pending';
     case Confirmed = 'confirmed';
     case Completed = 'completed';
     case Cancelled = 'cancelled';
     case Refunded = 'refunded';
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return ucfirst($this->value);
     }

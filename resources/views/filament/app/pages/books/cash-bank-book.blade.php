@@ -11,8 +11,8 @@
             <table class="w-full text-sm">
                 <thead>
                     <tr class="border-b border-gray-200 text-left dark:border-white/10">
-                        <th class="py-2 pe-3">Voucher</th><th class="py-2 pe-3">Particulars</th><th class="py-2 pe-3">Narration</th>
-                        <th class="py-2 pe-3 text-end">Receipts</th><th class="py-2 pe-3 text-end">Payments</th><th class="py-2 text-end">Balance</th>
+                        <th class="py-2 pe-3">{{ __('Voucher') }}</th><th class="py-2 pe-3">{{ __('Particulars') }}</th><th class="py-2 pe-3">{{ __('Narration') }}</th>
+                        <th class="py-2 pe-3 text-end">{{ __('Receipts') }}</th><th class="py-2 pe-3 text-end">{{ __('Payments') }}</th><th class="py-2 text-end">{{ __('Balance') }}</th>
                     </tr>
                 </thead>
                 <tbody>

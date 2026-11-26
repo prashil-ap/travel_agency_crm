@@ -8,6 +8,8 @@ namespace App\Domain\Modules;
  */
 enum Module: string
 {
+    use \App\Support\TranslatedLabel;
+
     // Core: always available to every tenant, cannot be disabled.
     case Dashboard = 'dashboard';
     case Customers = 'customers';
@@ -48,7 +50,7 @@ enum Module: string
         };
     }
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return match ($this) {
             self::Dashboard => 'Dashboard',

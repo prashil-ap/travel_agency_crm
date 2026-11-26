@@ -85,7 +85,7 @@ class ExpenseResource extends Resource
         try {
             return $callback();
         } catch (ExpenseRuleViolation|PostingRejected|MissingExchangeRate|AuthorizationException|SelfApprovalNotAllowed $e) {
-            Notification::make()->danger()->title($failTitle)->body($e->getMessage())->send();
+            Notification::make()->danger()->title($failTitle)->body(__($e->getMessage()))->send();
 
             throw new Halt;
         }
@@ -105,11 +105,11 @@ class ExpenseResource extends Resource
 
     public static function supplierSelect(): Select
     {
-        return Select::make('supplier_id')->label('Supplier')->searchable()->placeholder('Not a supplier')
+        return Select::make('supplier_id')->label('Supplier')->searchable()->placeholder(__('Not a supplier'))
             ->getSearchResultsUsing(fn (string $search) => Supplier::where(fn ($query) => $query->where('name', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%"))
                 ->limit(20)->get()->mapWithKeys(fn ($s) => [$s->id => "{$s->name} ({$s->code})"]))
             ->getOptionLabelUsing(fn ($value) => ($s = Supplier::withTrashed()->find($value)) ? "{$s->name} ({$s->code})" : null)
-            ->helperText('If set, unpaid amounts go to this supplier\'s payable balance.');
+            ->helperText(__('If set, unpaid amounts go to this supplier\'s payable balance.'));
     }
 
     private static function method(Get $get): ?ExpensePaymentMethod
@@ -129,15 +129,15 @@ class ExpenseResource extends Resource
                 Select::make('expense_category_id')->label('Category')->required()->searchable()
                     ->options(fn () => ExpenseCategory::options()),
                 TextInput::make('description')->required()->maxLength(500)->columnSpanFull(),
-                TextInput::make('paid_to')->label('Paid to')->maxLength(255)->placeholder('e.g. Landlord, Omantel'),
+                TextInput::make('paid_to')->label('Paid to')->maxLength(255)->placeholder(__('e.g. Landlord, Omantel')),
                 static::supplierSelect(),
-                TextInput::make('reference')->maxLength(60)->placeholder('Bill / invoice no.'),
+                TextInput::make('reference')->maxLength(60)->placeholder(__('Bill / invoice no.')),
                 Textarea::make('notes')->rows(2)->columnSpanFull(),
             ]),
             Section::make('Amount & payment')->columnSpan(1)->schema([
                 Select::make('currency')->options(fn () => Currency::options())->default($base)->required()->searchable(),
                 TextInput::make('amount')->label('Amount (before tax)')->required()->numeric()->minValue(0.001)->step('0.001'),
-                Select::make('tax_rate_id')->label('VAT')->placeholder('No VAT')
+                Select::make('tax_rate_id')->label('VAT')->placeholder(__('No VAT'))
                     ->options(fn () => TaxRate::where('is_active', true)->get()->mapWithKeys(fn ($t) => [$t->id => $t->label()])),
                 Select::make('payment_method')->options(static::methodOptions())->default('bank')->required()->live(),
                 Select::make('paid_from_account_id')->label('Paid from')->options(fn () => static::cashBankOptions())
@@ -166,9 +166,9 @@ class ExpenseResource extends Resource
                 TextEntry::make('paid_to')->placeholder('-'),
                 TextEntry::make('supplier.name')->label('Supplier')->placeholder('-'),
                 TextEntry::make('reference')->placeholder('-'),
-                TextEntry::make('creator.name')->label('Created by')->placeholder('System'),
+                TextEntry::make('creator.name')->label('Created by')->placeholder(__('System')),
                 TextEntry::make('verifier.name')->label('Verified by')->placeholder('-'),
-                TextEntry::make('journalEntry.number')->label('Journal entry')->placeholder('Not posted'),
+                TextEntry::make('journalEntry.number')->label('Journal entry')->placeholder(__('Not posted')),
                 TextEntry::make('rejection_reason')->color('danger')->columnSpanFull()->visible(fn (Expense $record) => $record->status === ExpenseStatus::Rejected),
                 TextEntry::make('void_reason')->color('danger')->columnSpanFull()->visible(fn (Expense $record) => $record->status === ExpenseStatus::Void),
                 TextEntry::make('notes')->placeholder('-')->columnSpanFull(),

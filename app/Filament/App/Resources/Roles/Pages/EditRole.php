@@ -29,10 +29,10 @@ class EditRole extends EditRecord
                 ->action(function () {
                     try {
                         app(StaffService::class)->deleteRole(auth()->user(), $this->record);
-                        Notification::make()->success()->title('Role deleted')->send();
+                        Notification::make()->success()->title(__('Role deleted'))->send();
                         $this->redirect(RoleResource::getUrl('index'));
                     } catch (StaffChangeNotAllowed $e) {
-                        Notification::make()->danger()->title('Cannot delete role')->body($e->getMessage())->send();
+                        Notification::make()->danger()->title(__('Cannot delete role'))->body(__($e->getMessage()))->send();
                     }
                 }),
         ];
@@ -54,7 +54,7 @@ class EditRole extends EditRecord
         try {
             app(StaffService::class)->updateRole(auth()->user(), $record, $data['name'] ?? null, $data['description'] ?? null, $permissions);
         } catch (StaffChangeNotAllowed $e) {
-            Notification::make()->danger()->title('Cannot update role')->body($e->getMessage())->send();
+            Notification::make()->danger()->title(__('Cannot update role'))->body(__($e->getMessage()))->send();
 
             throw new Halt;
         }

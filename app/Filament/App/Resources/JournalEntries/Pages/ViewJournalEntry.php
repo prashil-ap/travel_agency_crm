@@ -24,7 +24,7 @@ class ViewJournalEntry extends ViewRecord
             Action::make('reverse')->icon('heroicon-o-arrow-uturn-left')->color('danger')
                 ->visible(fn () => auth()->user()->can('accounting.reverse') && ! $this->record->isReversed() && ! $this->record->reversal_of_id)
                 ->requiresConfirmation()
-                ->modalDescription('Posts an equal and opposite entry. The original stays in the books for the audit trail.')
+                ->modalDescription(__('Posts an equal and opposite entry. The original stays in the books for the audit trail.'))
                 ->schema([
                     DatePicker::make('date')->required()->default(now()),
                     Textarea::make('reason')->required()->maxLength(255),
@@ -35,7 +35,7 @@ class ViewJournalEntry extends ViewRecord
                         Notification::make()->success()->title("Reversed by {$r->number}")->send();
                         $this->redirect(JournalEntryResource::getUrl('view', ['record' => $r]));
                     } catch (PostingRejected|AuthorizationException $e) {
-                        Notification::make()->danger()->title('Not reversed')->body($e->getMessage())->send();
+                        Notification::make()->danger()->title(__('Not reversed'))->body(__($e->getMessage()))->send();
                     }
                 }),
         ];

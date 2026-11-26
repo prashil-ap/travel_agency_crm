@@ -41,7 +41,7 @@ class ServiceGuestsRelationManager extends RelationManager
                     ])
                     ->action(function (array $data) {
                         ServicePages::attempt(fn () => app(ServiceBookingService::class)->addGuest($this->getOwnerRecord(), $data));
-                        Notification::make()->success()->title('Guest added')->send();
+                        Notification::make()->success()->title(__('Guest added'))->send();
                     }),
             ])
             ->recordActions([

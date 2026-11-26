@@ -81,7 +81,7 @@ class BookingResource extends Resource
                     ->getOptionLabelUsing(fn ($value) => ($c = Customer::withTrashed()->find($value)) ? "{$c->name} ({$c->code})" : null)
                     ->disabled(fn (?Booking $record) => $record?->tickets()->exists()),
                 TextInput::make('pnr')->label('PNR')->maxLength(8)->regex('/^[A-Za-z0-9]{5,8}$/')
-                    ->helperText('Airline / GDS record locator'),
+                    ->helperText(__('Airline / GDS record locator')),
                 DatePicker::make('booking_date')->required()->default(now()),
                 Select::make('type')->options(self::options(BookingType::class))->default(BookingType::Flight->value)->required()
                     ->disabledOn('edit'),
@@ -111,7 +111,7 @@ class BookingResource extends Resource
                 TextEntry::make('notes')->placeholder('-')->columnSpanFull(),
             ]),
             Section::make('Profitability')->columnSpan(1)
-                ->description('Base currency, from tickets and their charges/refunds. Final figures come from accounting.')
+                ->description(__('Base currency, from tickets and their charges/refunds. Final figures come from accounting.'))
                 ->schema([
                     TextEntry::make('p_revenue')->label('Revenue')->state(fn (Booking $record) => self::money($record, 'revenue')),
                     TextEntry::make('p_cost')->label('Cost')->state(fn (Booking $record) => self::money($record, 'cost')),

@@ -4,12 +4,14 @@ namespace App\Domain\Billing\Enums;
 
 enum DocumentType: string
 {
+    use \App\Support\TranslatedLabel;
+
     case Quotation = 'quotation';
     case Invoice = 'invoice';
     case CreditNote = 'credit_note';
     case DebitNote = 'debit_note';
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return match ($this) {
             self::Quotation => 'Quotation',

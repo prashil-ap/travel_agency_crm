@@ -29,7 +29,7 @@ class ViewFiscalYear extends ViewRecord
             Action::make('openingBalances')->label('Opening balances')->icon('heroicon-o-scale')
                 ->visible($can)
                 ->modalWidth('5xl')
-                ->modalDescription('Enter each balance at the first day of the year. Any difference is posted to Opening balance equity.')
+                ->modalDescription(__('Enter each balance at the first day of the year. Any difference is posted to Opening balance equity.'))
                 ->schema([
                     Repeater::make('lines')->hiddenLabel()->minItems(1)->defaultItems(3)->columns(12)->schema([
                         Select::make('account_id')->label('Account')->required()->searchable()->options(fn () => JournalEntryResource::accountOptions())->columnSpan(5),
@@ -45,7 +45,7 @@ class ViewFiscalYear extends ViewRecord
                         $e = $svc()->postOpeningBalances($this->record, array_values($data['lines']));
                         Notification::make()->success()->title("Opening balances posted ({$e->number})")->send();
                     } catch (PostingRejected|AuthorizationException $e) {
-                        Notification::make()->danger()->title('Not posted')->body($e->getMessage())->send();
+                        Notification::make()->danger()->title(__('Not posted'))->body(__($e->getMessage()))->send();
                     }
                 }),
 
@@ -59,7 +59,7 @@ class ViewFiscalYear extends ViewRecord
                         Notification::make()->success()->title('Year closed'.($e ? " ({$e->number})" : ''))->send();
                         $this->record->refresh();
                     } catch (PostingRejected|AuthorizationException $e) {
-                        Notification::make()->danger()->title('Not closed')->body($e->getMessage())->send();
+                        Notification::make()->danger()->title(__('Not closed'))->body(__($e->getMessage()))->send();
                     }
                 }),
         ];

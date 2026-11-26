@@ -37,7 +37,7 @@ class AuditLogResource extends Resource
         return $schema->columns(2)->components([
             TextEntry::make('created_at')->dateTime(),
             TextEntry::make('action'),
-            TextEntry::make('user.name')->label('User')->placeholder('System'),
+            TextEntry::make('user.name')->label('User')->placeholder(__('System')),
             TextEntry::make('tenant.name')->label('Tenant')->placeholder('-'),
             TextEntry::make('subject_type')->placeholder('-'),
             TextEntry::make('subject_id')->placeholder('-'),
@@ -56,7 +56,7 @@ class AuditLogResource extends Resource
             ->columns([
                 TextColumn::make('created_at')->dateTime()->sortable(),
                 TextColumn::make('action')->badge()->searchable(),
-                TextColumn::make('user.name')->label('User')->placeholder('System'),
+                TextColumn::make('user.name')->label('User')->placeholder(__('System')),
                 TextColumn::make('tenant.name')->label('Tenant')->placeholder('-')->searchable(),
                 TextColumn::make('ip_address')->toggleable(isToggledHiddenByDefault: true),
             ])

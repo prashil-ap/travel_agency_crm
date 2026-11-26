@@ -54,7 +54,7 @@ class ViewTenant extends ViewRecord
                     DatePicker::make('starts_at')->default(now())->required(),
                 ])
                 ->requiresConfirmation()
-                ->modalDescription('Starts a new subscription period. The current subscription is closed and kept in history.')
+                ->modalDescription(__('Starts a new subscription period. The current subscription is closed and kept in history.'))
                 ->action(fn (array $data) => $this->attempt('Subscription activated', fn (SubscriptionService $s) => $s->activate(
                     $this->record, Plan::findOrFail($data['plan_id']), BillingInterval::from($data['interval']), \Illuminate\Support\Carbon::parse($data['starts_at']),
                 ))),
@@ -62,14 +62,14 @@ class ViewTenant extends ViewRecord
             Action::make('renew')->icon('heroicon-o-arrow-path')
                 ->visible(fn () => $can() && $sub()?->status !== SubscriptionStatus::Suspended && $sub())
                 ->requiresConfirmation()
-                ->modalDescription('Extends the subscription by one billing period.')
+                ->modalDescription(__('Extends the subscription by one billing period.'))
                 ->action(fn () => $this->attempt('Subscription renewed', fn (SubscriptionService $s) => $s->renew($sub()))),
 
             Action::make('changePlan')->label('Upgrade / downgrade')->icon('heroicon-o-arrows-up-down')
                 ->visible(fn () => $can() && $sub())
                 ->schema([
                     Select::make('plan_id')->label('New plan')->options($plans)->required(),
-                    Select::make('interval')->options(self::enumOptions(BillingInterval::class))->placeholder('Keep current'),
+                    Select::make('interval')->options(self::enumOptions(BillingInterval::class))->placeholder(__('Keep current')),
                 ])
                 ->action(fn (array $data) => $this->attempt('Plan changed', fn (SubscriptionService $s) => $s->changePlan(
                     $sub(), Plan::findOrFail($data['plan_id']), isset($data['interval']) ? BillingInterval::from($data['interval']) : null,
@@ -108,7 +108,7 @@ class ViewTenant extends ViewRecord
                 ->visible(fn () => $can() && $sub() && $sub()->status !== SubscriptionStatus::Cancelled)
                 ->schema([Textarea::make('reason')->maxLength(255)])
                 ->requiresConfirmation()
-                ->modalDescription('The tenant loses access immediately. Data is preserved.')
+                ->modalDescription(__('The tenant loses access immediately. Data is preserved.'))
                 ->action(fn (array $data) => $this->attempt('Subscription cancelled', fn (SubscriptionService $s) => $s->cancel($sub(), $data['reason'] ?? null))),
         ];
     }
@@ -143,7 +143,7 @@ class ViewTenant extends ViewRecord
             app()->call($callback);
             Notification::make()->title($success)->success()->send();
         } catch (DomainException $e) {
-            Notification::make()->title('Action not allowed')->body($e->getMessage())->danger()->send();
+            Notification::make()->title(__('Action not allowed'))->body(__($e->getMessage()))->danger()->send();
         }
 
         $this->record->refresh();

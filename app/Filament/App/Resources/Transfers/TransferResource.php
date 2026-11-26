@@ -36,7 +36,7 @@ class TransferResource extends ServiceBookingResource
             TextInput::make('pickup_location')->required()->maxLength(255),
             TextInput::make('dropoff_location')->required()->maxLength(255),
             DateTimePicker::make('pickup_at')->label('Pickup (local time)')->required()->seconds(false),
-            TextInput::make('vehicle_type')->maxLength(60)->placeholder('Sedan, SUV, Van, Coach'),
+            TextInput::make('vehicle_type')->maxLength(60)->placeholder(__('Sedan, SUV, Van, Coach')),
             TextInput::make('passengers')->integer()->minValue(1)->default(1)->required(),
             TextInput::make('driver_details')->maxLength(255),
         ];

@@ -67,7 +67,7 @@ class SupplierBillResource extends Resource
         try {
             return $callback();
         } catch (PayablesRuleViolation|PostingRejected|MissingExchangeRate|AuthorizationException $e) {
-            Notification::make()->danger()->title($failTitle)->body($e->getMessage())->send();
+            Notification::make()->danger()->title($failTitle)->body(__($e->getMessage()))->send();
 
             throw new Halt;
         }
@@ -92,7 +92,7 @@ class SupplierBillResource extends Resource
                 TextInput::make('supplier_reference')->label('Supplier invoice no.')->maxLength(60),
                 Select::make('currency')->options(fn () => Currency::options())->default($base)->required()->searchable(),
                 DatePicker::make('bill_date')->required()->default(now())->maxDate(now()),
-                DatePicker::make('due_date')->afterOrEqual('bill_date')->helperText('Leave empty to use the supplier\'s payment terms.'),
+                DatePicker::make('due_date')->afterOrEqual('bill_date')->helperText(__('Leave empty to use the supplier\'s payment terms.')),
                 Textarea::make('notes')->rows(1),
             ]),
             Section::make('Lines')->schema([
@@ -100,7 +100,7 @@ class SupplierBillResource extends Resource
                     Select::make('account_id')->label('Charge to')->required()->searchable()->options(fn () => static::lineAccountOptions())->columnSpan(4),
                     TextInput::make('description')->maxLength(500)->columnSpan(4),
                     TextInput::make('amount')->label('Net')->required()->numeric()->minValue(0.001)->step('0.001')->columnSpan(2),
-                    Select::make('tax_rate_id')->label('VAT')->placeholder('None')
+                    Select::make('tax_rate_id')->label('VAT')->placeholder(__('None'))
                         ->options(fn () => TaxRate::where('is_active', true)->get()->mapWithKeys(fn ($t) => [$t->id => $t->label()]))->columnSpan(2),
                 ]),
             ]),
@@ -119,7 +119,7 @@ class SupplierBillResource extends Resource
                 TextEntry::make('supplier_reference')->label('Supplier invoice no.')->placeholder('-'),
                 TextEntry::make('bill_date')->date(),
                 TextEntry::make('due_date')->date()->color(fn (SupplierBill $record) => $record->status->isOpen() && $record->due_date->isPast() ? 'danger' : null),
-                TextEntry::make('journalEntry.number')->label('Journal entry')->placeholder('Not posted'),
+                TextEntry::make('journalEntry.number')->label('Journal entry')->placeholder(__('Not posted')),
                 TextEntry::make('creator.name')->label('Recorded by')->placeholder('-'),
                 TextEntry::make('void_reason')->color('danger')->visible(fn (SupplierBill $record) => $record->status === BillStatus::Void),
                 TextEntry::make('notes')->placeholder('-')->columnSpanFull(),

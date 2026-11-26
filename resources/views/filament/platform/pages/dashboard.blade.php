@@ -25,25 +25,25 @@
 
     <div class="ds-section-label">Tenants &amp; subscriptions</div>
     <div class="ds-metrics">
-        <x-ds.metric label="Tenants" :value="$t['total']" :hint="$t['active'].' active · '.$t['suspended'].' suspended · '.$t['inactive'].' inactive'" />
-        <x-ds.metric label="Active subscriptions" :value="$s['active']" :hint="$s['grace'].' in grace period'" />
-        <x-ds.metric label="Trials" :value="$s['trial']" />
-        <x-ds.metric label="Expired / suspended" :value="$s['expired'] + $s['suspended'] + $s['cancelled']"
+        <x-ds.metric :label="__('Tenants')" :value="$t['total']" :hint="$t['active'].' active · '.$t['suspended'].' suspended · '.$t['inactive'].' inactive'" />
+        <x-ds.metric :label="__('Active subscriptions')" :value="$s['active']" :hint="$s['grace'].' in grace period'" />
+        <x-ds.metric :label="__('Trials')" :value="$s['trial']" />
+        <x-ds.metric :label="__('Expired / suspended')" :value="$s['expired'] + $s['suspended'] + $s['cancelled']"
             :hint="$s['expired'].' expired · '.$s['suspended'].' suspended · '.$s['cancelled'].' cancelled'"
             :tone="($s['expired'] + $s['suspended']) ? 'danger' : null" />
-        <x-ds.metric label="Monthly recurring revenue"
+        <x-ds.metric :label="__('Monthly recurring revenue')"
             :value="$d['mrr'] ? collect($d['mrr'])->map(fn ($v, $c) => $c.' '.number_format((float) $v, 3))->implode(' · ') : 'OMR 0.000'"
             hint="Active and grace subscriptions; annual plans ÷ 12" />
-        <x-ds.metric label="Ending in 14 days" :value="$d['expiring']" :tone="$d['expiring'] ? 'warning' : null" />
+        <x-ds.metric :label="__('Ending in 14 days')" :value="$d['expiring']" :tone="$d['expiring'] ? 'warning' : null" />
     </div>
 
     <div class="ds-grid-2">
-        <x-ds.panel title="Subscriptions needing attention" subtitle="Grace period, or ending within 14 days" :flush="true">
+        <x-ds.panel :title="__('Subscriptions needing attention')" :subtitle="__('Grace period, or ending within 14 days')" :flush="true">
             @if ($d['attention']->isEmpty())
-                <x-ds.empty icon="heroicon-o-check-circle" title="No subscriptions need attention" />
+                <x-ds.empty icon="heroicon-o-check-circle" :title="__('No subscriptions need attention')" />
             @else
                 <table class="ds-report">
-                    <thead><tr><th>Tenant</th><th>Plan</th><th>Status</th><th>Ends</th><th>Grace until</th></tr></thead>
+                    <thead><tr><th>{{ __('Tenant') }}</th><th>{{ __('Plan') }}</th><th>{{ __('Status') }}</th><th>{{ __('Ends') }}</th><th>{{ __('Grace until') }}</th></tr></thead>
                     <tbody>
                     @foreach ($d['attention'] as $sub)
                         <tr>
@@ -59,16 +59,16 @@
             @endif
         </x-ds.panel>
 
-        <x-ds.panel title="Platform health" subtitle="Background job queue">
+        <x-ds.panel :title="__('Platform health')" :subtitle="__('Background job queue')">
             <div class="ds-metrics" style="border:none">
-                <x-ds.metric label="Pending jobs" :value="$d['health']['pending_jobs'] ?? 'n/a'" />
-                <x-ds.metric label="Failed jobs" :value="$d['health']['failed_jobs'] ?? 'n/a'" :tone="($d['health']['failed_jobs'] ?? 0) > 0 ? 'danger' : 'success'" />
+                <x-ds.metric :label="__('Pending jobs')" :value="$d['health']['pending_jobs'] ?? 'n/a'" />
+                <x-ds.metric :label="__('Failed jobs')" :value="$d['health']['failed_jobs'] ?? 'n/a'" :tone="($d['health']['failed_jobs'] ?? 0) > 0 ? 'danger' : 'success'" />
             </div>
         </x-ds.panel>
     </div>
 
     @if ($d['activity']->isNotEmpty())
-        <x-ds.panel title="Recent platform activity" :href="\App\Filament\Platform\Resources\AuditLogs\AuditLogResource::getUrl('index')" :flush="true">
+        <x-ds.panel :title="__('Recent platform activity')" :href="\App\Filament\Platform\Resources\AuditLogs\AuditLogResource::getUrl('index')" :flush="true">
             <ul class="ds-activity">
                 @foreach ($d['activity'] as $log)
                     <li>

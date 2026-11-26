@@ -11,13 +11,13 @@
         </div>
     @endif
 
-    <x-filament::section :heading="$table['title']" :description="$table['subtitle'] ?? null">
+    <x-filament::section :heading="__($table['title'])" :description="$table['subtitle'] ?? null">
         <div class="overflow-x-auto">
             <table class="ds-report w-full text-sm">
                 <thead>
                     <tr class="border-b border-gray-200 text-left">
                         @foreach ($table['columns'] as $col)
-                            <th class="py-2 pe-3 {{ ($col['numeric'] ?? false) ? 'text-end' : '' }}">{{ $col['label'] }}</th>
+                            <th class="py-2 pe-3 {{ ($col['numeric'] ?? false) ? 'text-end' : '' }}">{{ __($col['label']) }}</th>
                         @endforeach
                     </tr>
                 </thead>

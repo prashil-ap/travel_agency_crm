@@ -22,7 +22,7 @@ final class ReportActions
                     try {
                         return app(ReportExporter::class)->download($table(), $format, $permission);
                     } catch (AuthorizationException $e) {
-                        Notification::make()->danger()->title('Export not allowed')->body($e->getMessage())->send();
+                        Notification::make()->danger()->title(__('Export not allowed'))->body(__($e->getMessage()))->send();
                     }
                 }))->values()->all())
                 ->label('Export')->icon('heroicon-o-arrow-down-tray')->button()->color('gray')

@@ -77,9 +77,9 @@ class DocumentsRelationManager extends RelationManager
                         abort_unless($this->canCreate(), 403);
                         try {
                             app(AttachmentService::class)->register($this->getOwnerRecord(), $data['file'], $data['original_name'] ?? basename($data['file']), $data['category']);
-                            Notification::make()->success()->title('Document uploaded')->send();
+                            Notification::make()->success()->title(__('Document uploaded'))->send();
                         } catch (InvalidArgumentException $e) {
-                            Notification::make()->danger()->title('Upload rejected')->body($e->getMessage())->send();
+                            Notification::make()->danger()->title(__('Upload rejected'))->body(__($e->getMessage()))->send();
                         }
                     }),
             ])

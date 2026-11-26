@@ -4,12 +4,14 @@ namespace App\Domain\Expenses\Enums;
 
 enum Frequency: string
 {
+    use \App\Support\TranslatedLabel;
+
     case Weekly = 'weekly';
     case Monthly = 'monthly';
     case Quarterly = 'quarterly';
     case Yearly = 'yearly';
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return ucfirst($this->value);
     }

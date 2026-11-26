@@ -2,7 +2,7 @@
 <html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
-    <title>{{ $table['title'] }}</title>
+    <title>{{ __($table['title']) }}</title>
     <style>
         body { font-family: dejavusans, Inter, Arial, sans-serif; font-size: 9.5pt; color: #1f2933; }
         .org { font-size: 9pt; color: #52606d; margin: 0; }
@@ -21,13 +21,13 @@
 </head>
 <body>
     <p class="org">{{ $organisation->legal_name ?: $organisation->name }}</p>
-    <h1>{{ $table['title'] }}</h1>
+    <h1>{{ __($table['title']) }}</h1>
     @if (! empty($table['subtitle']))<p class="sub">{{ $table['subtitle'] }}</p>@endif
     <table>
         <thead>
             <tr>
                 @foreach ($table['columns'] as $col)
-                    <th class="{{ ($col['numeric'] ?? false) ? 'num' : '' }}">{{ $col['label'] }}</th>
+                    <th class="{{ ($col['numeric'] ?? false) ? 'num' : '' }}">{{ __($col['label']) }}</th>
                 @endforeach
             </tr>
         </thead>

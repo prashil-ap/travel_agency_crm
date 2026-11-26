@@ -18,12 +18,12 @@ class ManageExchangeRates extends ManageRecords
     {
         return [
             CreateAction::make()->label('Set exchange rate')
-                ->modalDescription('Entering a rate for a date that already has one replaces it (audited).')
+                ->modalDescription(__('Entering a rate for a date that already has one replaces it (audited).'))
                 ->using(function (array $data) {
                     try {
                         return app(ExchangeRateService::class)->setRate($data['currency'], (string) $data['rate'], $data['effective_date'], $data['notes'] ?? null);
                     } catch (InvalidArgumentException $e) {
-                        Notification::make()->danger()->title('Invalid rate')->body($e->getMessage())->send();
+                        Notification::make()->danger()->title(__('Invalid rate'))->body(__($e->getMessage()))->send();
 
                         throw new Halt;
                     }

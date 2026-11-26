@@ -4,13 +4,15 @@ namespace App\Domain\Expenses\Enums;
 
 enum ExpensePaymentMethod: string
 {
+    use \App\Support\TranslatedLabel;
+
     case Cash = 'cash';
     case Bank = 'bank';
     case Card = 'card';
     case Credit = 'credit';
     case Partial = 'partial';
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return match ($this) {
             self::Bank => 'Bank transfer',

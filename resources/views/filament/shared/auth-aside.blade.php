@@ -4,14 +4,14 @@
 
     <div style="position:relative;z-index:1">
         @if ($variant === 'platform')
-            <h2>Run the platform that runs travel agencies.</h2>
+            <h2>{{ __('Run the platform that runs travel agencies.') }}</h2>
             <ul>
                 <li>Tenants, plans and subscriptions</li>
                 <li>Module entitlements and usage limits</li>
                 <li>Full platform audit trail</li>
             </ul>
         @else
-            <h2>Bookings, billing and the books, in one place.</h2>
+            <h2>{{ __('Bookings, billing and the books, in one place.') }}</h2>
             <ul>
                 <li>Tickets, hotels, visas and packages</li>
                 <li>Invoices, receipts and customer credit</li>

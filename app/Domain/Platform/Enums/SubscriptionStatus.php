@@ -4,6 +4,8 @@ namespace App\Domain\Platform\Enums;
 
 enum SubscriptionStatus: string
 {
+    use \App\Support\TranslatedLabel;
+
     case Trial = 'trial';
     case Active = 'active';
     case Grace = 'grace';
@@ -27,7 +29,7 @@ enum SubscriptionStatus: string
         };
     }
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return ucfirst($this->value);
     }

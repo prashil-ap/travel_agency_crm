@@ -6,6 +6,8 @@ use Carbon\CarbonInterface;
 
 enum BillingInterval: string
 {
+    use \App\Support\TranslatedLabel;
+
     case Monthly = 'monthly';
     case Annual = 'annual';
 
@@ -17,7 +19,7 @@ enum BillingInterval: string
         };
     }
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return ucfirst($this->value);
     }

@@ -28,7 +28,7 @@ class JournalBookPage extends BookPage
     protected function filterFields(): array
     {
         return [
-            Select::make('voucher_type')->label('Voucher type')->placeholder('All (including generated entries)')
+            Select::make('voucher_type')->label('Voucher type')->placeholder(__('All (including generated entries)'))
                 ->options(collect(VoucherType::cases())->mapWithKeys(fn ($t) => [$t->value => $t->label()])),
         ];
     }

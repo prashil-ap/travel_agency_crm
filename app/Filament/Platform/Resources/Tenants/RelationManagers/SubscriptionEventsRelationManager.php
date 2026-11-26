@@ -29,7 +29,7 @@ class SubscriptionEventsRelationManager extends RelationManager
                 TextColumn::make('to_status')->placeholder('-'),
                 TextColumn::make('fromPlan.name')->label('From plan')->placeholder('-'),
                 TextColumn::make('toPlan.name')->label('To plan')->placeholder('-'),
-                TextColumn::make('user.name')->label('By')->placeholder('System'),
+                TextColumn::make('user.name')->label('By')->placeholder(__('System')),
             ]);
     }
 }

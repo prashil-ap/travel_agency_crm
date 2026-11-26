@@ -25,7 +25,7 @@ class TenantInfolist
                 TextEntry::make('base_currency'),
             ]),
             Section::make('Current subscription')->columnSpan(1)->schema([
-                TextEntry::make('currentSubscription.plan.name')->label('Plan')->placeholder('None'),
+                TextEntry::make('currentSubscription.plan.name')->label('Plan')->placeholder(__('None')),
                 TextEntry::make('currentSubscription.status')->label('Status')->badge()
                     ->formatStateUsing(fn (?SubscriptionStatus $state) => $state?->label())
                     ->color(fn (?SubscriptionStatus $state) => $state?->color() ?? 'gray'),
@@ -51,10 +51,10 @@ class TenantInfolist
                     ->state(fn (Tenant $record) => self::modules($record, fn ($r) => $r['enabled'])),
                 TextEntry::make('modules_off')->label('In plan, switched off by organisation')->badge()->color('gray')
                     ->state(fn (Tenant $record) => self::modules($record, fn ($r) => $r['entitled'] && ! $r['enabled']))
-                    ->placeholder('None'),
+                    ->placeholder(__('None')),
                 TextEntry::make('modules_not_entitled')->label('Not in plan')->badge()->color('danger')
                     ->state(fn (Tenant $record) => self::modules($record, fn ($r) => ! $r['entitled']))
-                    ->placeholder('None'),
+                    ->placeholder(__('None')),
             ]),
         ]);
     }

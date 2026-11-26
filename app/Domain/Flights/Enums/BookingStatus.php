@@ -4,12 +4,14 @@ namespace App\Domain\Flights\Enums;
 
 enum BookingStatus: string
 {
+    use \App\Support\TranslatedLabel;
+
     case Draft = 'draft';
     case Ticketed = 'ticketed';
     case PartiallyCancelled = 'partially_cancelled';
     case Cancelled = 'cancelled';
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return match ($this) {
             self::Draft => 'Draft',

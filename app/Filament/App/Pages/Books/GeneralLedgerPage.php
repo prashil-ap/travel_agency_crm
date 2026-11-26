@@ -22,7 +22,7 @@ class GeneralLedgerPage extends BookPage
     protected function filterFields(): array
     {
         return [
-            Select::make('account_ids')->label('Accounts')->multiple()->searchable()->columnSpan(3)->placeholder('All accounts with activity')
+            Select::make('account_ids')->label('Accounts')->multiple()->searchable()->columnSpan(3)->placeholder(__('All accounts with activity'))
                 ->options(fn () => Account::where('is_group', false)->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => $a->label()])),
         ];
     }

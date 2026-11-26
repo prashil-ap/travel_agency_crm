@@ -66,7 +66,7 @@ class BillingSettingsPage extends Page
                 TextInput::make("numbering.{$key}.prefix")->label('Prefix')->maxLength(15)->regex('/^[A-Za-z0-9\-\/_]*$/'),
                 TextInput::make("numbering.{$key}.padding")->label('Digits')->integer()->minValue(1)->maxValue(10)->required(),
                 TextInput::make("numbering.{$key}.next_number")->label('Next number')->integer()->minValue(1)->required()
-                    ->helperText('Can only be increased.'),
+                    ->helperText(__('Can only be increased.')),
             ]);
         }
 
@@ -84,7 +84,7 @@ class BillingSettingsPage extends Page
                 Textarea::make('billing.invoice_terms')->label('Default terms')->rows(3),
                 Textarea::make('billing.invoice_footer')->label('Document footer')->rows(3),
             ]),
-            Section::make('Document numbering')->description('Example with prefix INV- and 5 digits: INV-00001.')->schema($sequences),
+            Section::make('Document numbering')->description(__('Example with prefix INV- and 5 digits: INV-00001.'))->schema($sequences),
         ]);
     }
 
@@ -105,11 +105,11 @@ class BillingSettingsPage extends Page
                 }
             }
         } catch (InvalidArgumentException $e) {
-            Notification::make()->danger()->title('Numbering not saved')->body($e->getMessage())->send();
+            Notification::make()->danger()->title(__('Numbering not saved'))->body(__($e->getMessage()))->send();
 
             return;
         }
 
-        Notification::make()->success()->title('Settings saved')->send();
+        Notification::make()->success()->title(__('Settings saved'))->send();
     }
 }

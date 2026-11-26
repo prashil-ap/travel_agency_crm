@@ -13,11 +13,11 @@
                 <table class="ds-report w-full text-sm">
                     <thead>
                         <tr class="border-b border-gray-200 text-left">
-                            <th class="py-2 pe-3">{{ $report['side'] === 'suppliers' ? 'Supplier' : 'Customer' }}</th>
+                            <th class="py-2 pe-3">{{ $report['side'] === 'suppliers' ? __('Supplier') : __('Customer') }}</th>
                             @foreach ($buckets as $label)
                                 <th class="py-2 pe-3 text-end">{{ $label }}</th>
                             @endforeach
-                            <th class="py-2 text-end">Total</th>
+                            <th class="py-2 text-end">{{ __('Total') }}</th>
                         </tr>
                     </thead>
                     <tbody>
